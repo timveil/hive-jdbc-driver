@@ -18,22 +18,19 @@ package veil.hdp.hive.jdbc;
 
 import org.apache.hive.jdbc.HiveDriver;
 import veil.hdp.hive.jdbc.test.AbstractConnectionTest;
+import veil.hdp.hive.jdbc.test.KerberosTestSettings;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Properties;
 
-
+// uses the ticket cache, so kinit first; skipped unless the test.krb5.* properties are set, see KerberosTestSettings
 public class OriginalHiveDriverHttpKerberosConnectionTest extends AbstractConnectionTest {
 
     @Override
     public Connection createConnection(String host) throws SQLException {
+        String url = "jdbc:hive2://" + host + ":10001/tests;principal=" + KerberosTestSettings.serverPrincipal() + ";transportMode=http;httpPath=cliservice";
 
-        Properties properties = new Properties();
-        properties.setProperty("user", "hive");
-
-        String url = "jdbc:hive2://" + host + ":10501/tests;principal=hive/" + host + "@HDP.LOCAL;transportMode=http;httpPath=cliservice";
-
-        return new HiveDriver().connect(url, properties);
+        return new HiveDriver().connect(url, new Properties());
     }
 }

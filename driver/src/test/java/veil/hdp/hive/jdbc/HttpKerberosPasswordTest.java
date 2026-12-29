@@ -17,23 +17,23 @@
 package veil.hdp.hive.jdbc;
 
 import veil.hdp.hive.jdbc.test.AbstractConnectionTest;
+import veil.hdp.hive.jdbc.test.KerberosTestSettings;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Properties;
 
-public class HttpKerberosSimpleTest extends AbstractConnectionTest {
+// skipped unless the test.krb5.* properties are set; see KerberosTestSettings
+public class HttpKerberosPasswordTest extends AbstractConnectionTest {
 
     @Override
     public Connection createConnection(String host) throws SQLException {
-
         Properties properties = new Properties();
-        properties.setProperty("user", "timve@LAB.LOCAL");
-        properties.setProperty("password", "password");
+        properties.setProperty("user", KerberosTestSettings.user());
+        properties.setProperty("password", KerberosTestSettings.password());
 
-        String url = "jdbc:hive2://" + host + ":10501/tests?transportMode=http&authMode=KERBEROS&krb5Mode=PASSWORD&krb5ServerPrincipal=hive/hdp2.lab.local@LAB.LOCAL";
+        String url = "jdbc:hive2://" + host + ":10001/tests?transportMode=http&authMode=KERBEROS&krb5Mode=PASSWORD&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
 
         return new HiveDriver().connect(url, properties);
     }
-
 }
