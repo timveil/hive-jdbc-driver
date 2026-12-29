@@ -32,6 +32,7 @@ import java.sql.ResultSet;
 import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.Properties;
+import java.util.function.Consumer;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ThriftSession implements AutoCloseable {
@@ -376,6 +377,14 @@ public class ThriftSession implements AutoCloseable {
 
 
     public ThriftOperation executeSql(String sql, long queryTimeout) {
+        return executeSql(sql, queryTimeout, handle -> {
+        });
+    }
+
+    /**
+     * @param onSubmit receives the operation's handle as soon as the server accepts it, before the query finishes, so it can be cancelled
+     */
+    public ThriftOperation executeSql(String sql, long queryTimeout, Consumer<TOperationHandle> onSubmit) {
         TExecuteStatementReq executeStatementReq = new TExecuteStatementReq(sessionHandle, StringUtils.trim(sql));
         executeStatementReq.setRunAsync(true);
         executeStatementReq.setQueryTimeout(queryTimeout);
@@ -413,14 +422,38 @@ public class ThriftSession implements AutoCloseable {
         }
         */
 
-        TGetOperationStatusResp finalStatus = waitForStatementToComplete(operationHandle);
+        onSubmit.accept(operationHandle);
 
-        return ThriftOperation.builder()
-                .client(client)
-                .handle(operationHandle)
-                .finalStatus(finalStatus)
-                .build();
+        try {
+            TGetOperationStatusResp finalStatus = waitForStatementToComplete(operationHandle);
 
+            return ThriftOperation.builder()
+                    .client(client)
+                    .handle(operationHandle)
+                    .finalStatus(finalStatus)
+                    .build();
+        } catch (RuntimeException e) {
+            // a failed, cancelled or timed out operation stays open on the server until it is closed
+            closeOperation(operationHandle);
+            throw e;
+        }
+
+    }
+
+    public void cancelOperation(TOperationHandle handle) {
+        try {
+            ThriftUtils.checkStatus(client.CancelOperation(new TCancelOperationReq(handle)).getStatus());
+        } catch (TException e) {
+            throw new HiveThriftException("error cancelling [" + handle + ']', e);
+        }
+    }
+
+    private void closeOperation(TOperationHandle handle) {
+        try {
+            client.CloseOperation(new TCloseOperationReq(handle));
+        } catch (TException | RuntimeException e) {
+            log.warn("could not close operation {}", handle, e);
+        }
     }
 
     private TGetOperationStatusResp waitForStatementToComplete(TOperationHandle handle) {
@@ -468,6 +501,18 @@ public class ThriftSession implements AutoCloseable {
     public static class ThriftSessionBuilder implements Builder<ThriftSession> {
         private Properties properties;
 
+        private static void closeQuietly(ThriftTransport thriftTransport) {
+            if (thriftTransport == null) {
+                return;
+            }
+
+            try {
+                thriftTransport.close();
+            } catch (Exception e) {
+                log.warn(e.getMessage(), e);
+            }
+        }
+
         private ThriftSessionBuilder() {
         }
 
@@ -487,6 +532,8 @@ public class ThriftSession implements AutoCloseable {
             while (protocol >= TProtocolVersion.HIVE_CLI_SERVICE_PROTOCOL_V8.getValue()) {
 
                 TProtocolVersion protocolVersion = TProtocolVersion.findByValue(protocol);
+
+                thriftTransport = null;
 
                 log.debug("trying protocol {}", protocolVersion);
 
@@ -509,11 +556,11 @@ public class ThriftSession implements AutoCloseable {
                 } catch (InvalidProtocolException e) {
                     protocol--;
 
-                    try {
-                        thriftTransport.close();
-                    } catch (Exception io) {
-                        log.warn(io.getMessage(), io);
-                    }
+                    closeQuietly(thriftTransport);
+                } catch (RuntimeException e) {
+                    // a failed login or a bad database leaves the transport open
+                    closeQuietly(thriftTransport);
+                    throw e;
                 }
             }
 

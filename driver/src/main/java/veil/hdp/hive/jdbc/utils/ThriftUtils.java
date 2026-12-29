@@ -52,9 +52,11 @@ public final class ThriftUtils {
 
         ExecutorService executor = Executors.newSingleThreadExecutor(r -> new Thread(r, "open-thrift-transport-thread"));
 
+        Future<?> future = null;
+
         try {
 
-            Future future = executor.submit(() -> {
+            future = executor.submit(() -> {
                 try {
                     transport.open();
                 } catch (TTransportException e) {
@@ -65,8 +67,12 @@ public final class ThriftUtils {
             future.get(timeout, TimeUnit.MILLISECONDS);
 
         } catch (InterruptedException | ExecutionException e) {
+            closeQuietly(transport);
             throw new HiveException(e);
         } catch (TimeoutException e) {
+            // the open may still finish later, so stop it and close what it opened
+            future.cancel(true);
+            closeQuietly(transport);
             throw new HiveException("The Thrift Transport did not open prior to Timeout.  If using Kerberos, double check that you have a valid client Principal by running klist.", e);
         } finally {
             executor.shutdown();
@@ -74,6 +80,14 @@ public final class ThriftUtils {
 
     }
 
+
+    private static void closeQuietly(TTransport transport) {
+        try {
+            transport.close();
+        } catch (RuntimeException e) {
+            log.warn("could not close the transport after it failed to open", e);
+        }
+    }
 
     public static TCLIService.Iface createClient(ThriftTransport transport) {
         TCLIService.Iface client = new Client(new TBinaryProtocol(transport.getTransport()));

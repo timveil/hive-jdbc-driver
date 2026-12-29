@@ -101,37 +101,30 @@ public class Schema {
 
         public Schema build() {
 
-            Map<String, ColumnDescriptor> mapping;
+            List<ColumnDescriptor> columns = new ArrayList<>();
 
             if (columnDescriptors != null) {
-
-                mapping = new HashMap<>(columnDescriptors.size());
-
-                for (ColumnDescriptor descriptor : columnDescriptors) {
-                    mapping.put(descriptor.getName(), descriptor);
-                }
+                columns.addAll(columnDescriptors);
             } else {
-
                 TTableSchema tableSchema = getTableSchema(client, operationHandle);
 
-                List<TColumnDesc> columns = tableSchema.getColumns();
-
-                mapping = new HashMap<>(columns.size());
-
-                for (TColumnDesc columnDesc : columns) {
-                    ColumnDescriptor descriptor = ColumnDescriptor.builder().thriftColumn(columnDesc).build();
-                    mapping.put(descriptor.getName(), descriptor);
+                for (TColumnDesc columnDesc : tableSchema.getColumns()) {
+                    columns.add(ColumnDescriptor.builder().thriftColumn(columnDesc).build());
                 }
-
             }
-
-            List<ColumnDescriptor> columns = new ArrayList<>(mapping.values());
 
             columns.sort(COLUMN_DESCRIPTOR_COMPARATOR);
 
+            // a join can return two columns with one name once their table prefixes are dropped: both stay in the
+            // list, and a lookup by name finds the first, as JDBC asks. lookups ignore case, since Hive lowercases names
+            Map<String, ColumnDescriptor> mapping = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+
+            for (ColumnDescriptor descriptor : columns) {
+                mapping.putIfAbsent(descriptor.getName(), descriptor);
+            }
+
             return new Schema(mapping, columns, columns.size());
         }
-
 
         private static TTableSchema getTableSchema(TCLIService.Iface client, TOperationHandle operationHandle) {
             TGetResultSetMetadataReq metadataReq = new TGetResultSetMetadataReq(operationHandle);

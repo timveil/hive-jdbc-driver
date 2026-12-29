@@ -19,6 +19,7 @@ package veil.hdp.hive.jdbc;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import veil.hdp.hive.jdbc.bindings.TFetchOrientation;
+import veil.hdp.hive.jdbc.data.Column;
 import veil.hdp.hive.jdbc.data.Row;
 import veil.hdp.hive.jdbc.thrift.ThriftOperation;
 import veil.hdp.hive.jdbc.utils.FetchIterator;
@@ -86,6 +87,26 @@ public class HiveResultSet extends AbstractResultSet {
     }
 
 
+    private Column column(int columnIndex) throws SQLException {
+        if (closed.get()) {
+            throw new HiveSQLException("The result set is closed.");
+        }
+
+        Row row = currentRow.get();
+
+        if (row == null) {
+            throw new HiveSQLException("The result set is not on a row; call next() first.", "24000", 0, null);
+        }
+
+        int columnCount = thriftOperation.getSchema().getColumnCount();
+
+        if (columnIndex < 1 || columnIndex > columnCount) {
+            throw new HiveSQLException("Column index " + columnIndex + " is out of range; the result set has " + columnCount + " columns.", "07009", 0, null);
+        }
+
+        return row.getColumn(columnIndex);
+    }
+
     @Override
     public boolean isClosed() {
         return closed.get();
@@ -143,13 +164,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public BigDecimal getBigDecimal(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
-
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asBigDecimal());
-        }
-
-        return null;
+        return checkValue(column(columnIndex).asBigDecimal());
     }
 
     @Override
@@ -159,13 +174,9 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public boolean getBoolean(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
+        Boolean value = checkValue(column(columnIndex).asBoolean());
 
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asBoolean());
-        }
-
-        return false;
+        return value != null ? value : false;
     }
 
     @Override
@@ -175,13 +186,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public Date getDate(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
-
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asDate());
-        }
-
-        return null;
+        return checkValue(column(columnIndex).asDate());
     }
 
     @Override
@@ -191,13 +196,9 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public double getDouble(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
+        Double value = checkValue(column(columnIndex).asDouble());
 
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asDouble());
-        }
-
-        return 0;
+        return value != null ? value : 0;
     }
 
     @Override
@@ -208,13 +209,9 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public float getFloat(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
+        Float value = checkValue(column(columnIndex).asFloat());
 
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asFloat());
-        }
-
-        return 0;
+        return value != null ? value : 0;
     }
 
     @Override
@@ -224,13 +221,9 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public int getInt(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
+        Integer value = checkValue(column(columnIndex).asInt());
 
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asInt());
-        }
-
-        return 0;
+        return value != null ? value : 0;
     }
 
     @Override
@@ -240,13 +233,9 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public long getLong(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
+        Long value = checkValue(column(columnIndex).asLong());
 
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asLong());
-        }
-
-        return 0;
+        return value != null ? value : 0;
     }
 
     @Override
@@ -256,13 +245,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public Object getObject(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
-
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).getValue());
-        }
-
-        return null;
+        return checkValue(column(columnIndex).getValue());
     }
 
     @Override
@@ -272,13 +255,9 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public short getShort(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
+        Short value = checkValue(column(columnIndex).asShort());
 
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asShort());
-        }
-
-        return 0;
+        return value != null ? value : 0;
     }
 
     @Override
@@ -289,13 +268,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public String getString(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
-
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asString());
-        }
-
-        return null;
+        return checkValue(column(columnIndex).asString());
     }
 
     @Override
@@ -305,13 +278,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public Timestamp getTimestamp(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
-
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asTimestamp());
-        }
-
-        return null;
+        return checkValue(column(columnIndex).asTimestamp());
     }
 
     @Override
@@ -322,13 +289,9 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public byte getByte(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
+        Byte value = checkValue(column(columnIndex).asByte());
 
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asByte());
-        }
-
-        return 0;
+        return value != null ? value : 0;
     }
 
     @Override
@@ -339,13 +302,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public byte[] getBytes(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
-
-        if (row != null) {
-            return checkValue(checkValue(row.getColumn(columnIndex).asByteArray()));
-        }
-
-        return null;
+        return checkValue(column(columnIndex).asByteArray());
     }
 
 
@@ -356,13 +313,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public InputStream getBinaryStream(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
-
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asInputStream());
-        }
-
-        return null;
+        return checkValue(column(columnIndex).asInputStream());
     }
 
     @Override
@@ -373,13 +324,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public Time getTime(int columnIndex) throws SQLException {
-        Row row = currentRow.get();
-
-        if (row != null) {
-            return checkValue(row.getColumn(columnIndex).asTime());
-        }
-
-        return null;
+        return checkValue(column(columnIndex).asTime());
     }
 
     @Override
@@ -420,7 +365,8 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public boolean isBeforeFirst() throws SQLException {
-        return getRow() == 0;
+        // JDBC says an empty result set is never before its first row
+        return getRow() == 0 && HiveSQLException.translate(iterator::hasNext);
     }
 
     @Override
@@ -530,7 +476,7 @@ public class HiveResultSet extends AbstractResultSet {
 
             log.trace("maxRows {}, fetchSize {}, fetchDirection {}, resultSetType {}, resultSetConcurrency {}, resultSetHoldability {}", maxRows, fetchSize, fetchDirection, resultSetType, resultSetConcurrency, resultSetHoldability);
 
-            ResultSetIterator iterator = new ResultSetIterator(new FetchIterator(thriftOperation, TFetchOrientation.FETCH_NEXT, fetchSize), fetchSize);
+            ResultSetIterator iterator = new ResultSetIterator(new FetchIterator(thriftOperation, TFetchOrientation.FETCH_NEXT, fetchSize));
 
             return new HiveResultSet(thriftOperation, statement, iterator,
                     maxRows,

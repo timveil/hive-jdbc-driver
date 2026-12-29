@@ -131,14 +131,15 @@ public class ColumnDescriptor {
 
                 columnTypeDescriptor = TypeDescriptorUtils.getCachedDescriptor(tColumnDesc.getTypeDesc());
 
+                // HiveServer2 sends no separate label; a column's label is its name, or its alias when the query gives one
                 return new ColumnDescriptor(columnName,
-                        null,
+                        columnName,
                         tableName,
                         tColumnDesc.getComment(),
                         columnTypeDescriptor,
                         tColumnDesc.getPosition());
             } else {
-                return new ColumnDescriptor(name, null, null, null, columnTypeDescriptor, position);
+                return new ColumnDescriptor(name, name, null, null, columnTypeDescriptor, position);
             }
         }
 

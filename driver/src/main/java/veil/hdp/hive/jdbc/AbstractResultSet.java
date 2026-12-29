@@ -21,6 +21,9 @@ import java.io.Reader;
 import java.math.BigDecimal;
 import java.net.URL;
 import java.sql.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.Calendar;
 import java.util.Map;
 
@@ -664,13 +667,63 @@ abstract class AbstractResultSet implements ResultSet {
     }
 
     @Override
-    public final <T> T getObject(int columnIndex, Class<T> type) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+    public <T> T getObject(int columnIndex, Class<T> type) throws SQLException {
+        if (type == null) {
+            throw new HiveSQLException("The type to read the column as is null.");
+        }
+
+        Object value;
+
+        if (type == String.class) {
+            value = getString(columnIndex);
+        } else if (type == Integer.class) {
+            value = getInt(columnIndex);
+        } else if (type == Long.class) {
+            value = getLong(columnIndex);
+        } else if (type == Short.class) {
+            value = getShort(columnIndex);
+        } else if (type == Byte.class) {
+            value = getByte(columnIndex);
+        } else if (type == Double.class) {
+            value = getDouble(columnIndex);
+        } else if (type == Float.class) {
+            value = getFloat(columnIndex);
+        } else if (type == Boolean.class) {
+            value = getBoolean(columnIndex);
+        } else if (type == BigDecimal.class) {
+            value = getBigDecimal(columnIndex);
+        } else if (type == byte[].class) {
+            value = getBytes(columnIndex);
+        } else if (type == Date.class) {
+            value = getDate(columnIndex);
+        } else if (type == Time.class) {
+            value = getTime(columnIndex);
+        } else if (type == Timestamp.class) {
+            value = getTimestamp(columnIndex);
+        } else if (type == LocalDate.class) {
+            Date date = getDate(columnIndex);
+            value = date == null ? null : date.toLocalDate();
+        } else if (type == LocalDateTime.class) {
+            Timestamp timestamp = getTimestamp(columnIndex);
+            value = timestamp == null ? null : timestamp.toLocalDateTime();
+        } else if (type == LocalTime.class) {
+            Time time = getTime(columnIndex);
+            value = time == null ? null : time.toLocalTime();
+        } else {
+            value = getObject(columnIndex);
+
+            if (value != null && !type.isInstance(value)) {
+                throw new HiveSQLException("Cannot read column " + columnIndex + " as " + type.getName() + "; its value is a " + value.getClass().getName() + '.');
+            }
+        }
+
+        // the primitive getters return 0 or false for NULL, which must come back as null here
+        return wasNull() ? null : type.cast(value);
     }
 
     @Override
-    public final <T> T getObject(String columnLabel, Class<T> type) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+    public <T> T getObject(String columnLabel, Class<T> type) throws SQLException {
+        return getObject(findColumn(columnLabel), type);
     }
 
     @Override

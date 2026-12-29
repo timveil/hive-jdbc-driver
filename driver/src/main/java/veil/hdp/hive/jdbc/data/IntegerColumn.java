@@ -21,14 +21,10 @@ public class IntegerColumn extends AbstractColumn<Integer> {
         super(value);
     }
 
-    @Override
-    public Integer getValue() {
-        return value != null ? value : 0;
-    }
 
     @Override
     public Integer asInt() {
-        return getValue();
+        return value;
     }
 
 
@@ -44,30 +40,30 @@ public class IntegerColumn extends AbstractColumn<Integer> {
 
     @Override
     public String asString() {
-        return Integer.toString(getValue());
+        return value != null ? value.toString() : null;
     }
 
 
     @Override
     public Float asFloat() {
-        return getValue().floatValue();
+        return value != null ? value.floatValue() : null;
     }
 
     @Override
     public Long asLong() {
-        return getValue().longValue();
+        return value != null ? value.longValue() : null;
     }
 
     @Override
     public Double asDouble() {
-        return getValue().doubleValue();
+        return value != null ? value.doubleValue() : null;
     }
 
     @Override
     public Short asShort() {
         log.warn("may lose precision going from {} to {}; value [{}]", Integer.class, Short.class, value);
 
-        return getValue().shortValue();
+        return value != null ? value.shortValue() : null;
     }
 
 
@@ -75,6 +71,6 @@ public class IntegerColumn extends AbstractColumn<Integer> {
     public Byte asByte() {
         log.warn("may lose precision going from {} to {}; value [{}]", Integer.class, Byte.class, value);
 
-        return getValue().byteValue();
+        return value != null ? value.byteValue() : null;
     }
 }

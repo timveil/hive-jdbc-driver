@@ -42,7 +42,8 @@ class StringColumnData extends AbstractColumnData<String> {
         if (stringType == DECIMAL) {
             return new DecimalColumn(value == null ? null : new BigDecimal(value));
         } else if (stringType == CHAR) {
-            return new CharacterColumn(value == null ? null : value.charAt(0));
+            // CHAR(n) holds up to n characters, so it reads as a string
+            return new VarcharColumn(value);
         } else if (stringType == VARCHAR) {
             return new VarcharColumn(value);
         } else if (stringType == TIMESTAMP) {

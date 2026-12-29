@@ -21,14 +21,10 @@ public class ByteColumn extends AbstractColumn<Byte> {
         super(value);
     }
 
-    @Override
-    public Byte getValue() {
-        return value != null ? value : 0;
-    }
 
     @Override
     public Byte asByte() {
-        return getValue();
+        return value;
     }
 
     @Override
@@ -52,26 +48,26 @@ public class ByteColumn extends AbstractColumn<Byte> {
 
     @Override
     public Float asFloat() {
-        return getValue().floatValue();
+        return value != null ? value.floatValue() : null;
     }
 
     @Override
     public Integer asInt() {
-        return getValue().intValue();
+        return value != null ? value.intValue() : null;
     }
 
     @Override
     public Double asDouble() {
-        return getValue().doubleValue();
+        return value != null ? value.doubleValue() : null;
     }
 
     @Override
     public Long asLong() {
-        return getValue().longValue();
+        return value != null ? value.longValue() : null;
     }
 
     @Override
     public Short asShort() {
-        return getValue().shortValue();
+        return value != null ? value.shortValue() : null;
     }
 }

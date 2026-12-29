@@ -148,7 +148,7 @@ public final class HttpUtils {
     private static SSLConnectionSocketFactory buildOneWaySSLSocketFactory(Properties properties) {
 
         try {
-            char[] trustStorePassword = HiveDriverProperty.SSL_TRUST_STORE_PASSWORD.get(properties).toCharArray();
+            char[] trustStorePassword = toChars(HiveDriverProperty.SSL_TRUST_STORE_PASSWORD.get(properties));
 
             KeyStore trustStore = buildKeyStore(HiveDriverProperty.SSL_TRUST_STORE_PATH.get(properties), HiveDriverProperty.SSL_TRUST_STORE_TYPE.get(properties), trustStorePassword);
 
@@ -165,11 +165,11 @@ public final class HttpUtils {
     private static SSLConnectionSocketFactory buildTwoWaySSLSocketFactory(Properties properties) {
 
         try {
-            char[] trustStorePassword = HiveDriverProperty.SSL_TRUST_STORE_PASSWORD.get(properties).toCharArray();
+            char[] trustStorePassword = toChars(HiveDriverProperty.SSL_TRUST_STORE_PASSWORD.get(properties));
 
             KeyStore trustStore = buildKeyStore(HiveDriverProperty.SSL_TRUST_STORE_PATH.get(properties), HiveDriverProperty.SSL_TRUST_STORE_TYPE.get(properties), trustStorePassword);
 
-            char[] keystorePassword = HiveDriverProperty.SSL_KEY_STORE_PASSWORD.get(properties).toCharArray();
+            char[] keystorePassword = toChars(HiveDriverProperty.SSL_KEY_STORE_PASSWORD.get(properties));
 
             KeyStore keyStore = buildKeyStore(HiveDriverProperty.SSL_KEY_STORE_PATH.get(properties), HiveDriverProperty.SSL_KEY_STORE_TYPE.get(properties), keystorePassword);
 
@@ -180,6 +180,11 @@ public final class HttpUtils {
         } catch (NoSuchAlgorithmException | KeyManagementException | UnrecoverableKeyException | KeyStoreException e) {
             throw new HiveException(e);
         }
+    }
+
+    // a store without a password is allowed; it is then loaded without an integrity check, as the binary transport does
+    private static char[] toChars(String password) {
+        return password == null ? null : password.toCharArray();
     }
 
     private static KeyStore buildKeyStore(String path, String type, char[] password) {
