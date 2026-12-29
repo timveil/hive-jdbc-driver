@@ -152,6 +152,21 @@ public class StatementResultSetTest extends BaseTest {
     }
 
     @Test
+    public void reportsSignedNumbers() throws SQLException {
+        try (Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery("SELECT CAST(1 AS TINYINT), CAST(1 AS SMALLINT), 1, CAST(1 AS BIGINT), CAST(1 AS FLOAT), CAST(1 AS DOUBLE), CAST(1 AS DECIMAL(5,2)), 'a', true")) {
+            ResultSetMetaData metaData = rs.getMetaData();
+
+            for (int column = 1; column <= 7; column++) {
+                assertTrue(metaData.isSigned(column), metaData.getColumnTypeName(column));
+            }
+
+            assertFalse(metaData.isSigned(8));
+            assertFalse(metaData.isSigned(9));
+        }
+    }
+
+    @Test
     public void convertsTextAsUtf8() throws SQLException {
         // Thrift sends strings as UTF-8, whatever the JVM's default charset
         String text = "caf\u00e9 \u65e5\u672c";
