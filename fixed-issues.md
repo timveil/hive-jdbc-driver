@@ -1,6 +1,6 @@
 # Apache Hive JDBC Issues This Driver Avoids
 
-Open (or once open) tickets against the Apache Hive JDBC driver, and how this driver handles each.  Checked against Hive 4.2.1 with driver `1.1`.
+Open (or once open) tickets against the Apache Hive JDBC driver, and how this driver handles each.  Checked against Hive 4.2.1 with driver `1.1.1`.
 
 | Ticket | Problem in the Apache driver | This driver |
 | :--- | :--- | :--- |
