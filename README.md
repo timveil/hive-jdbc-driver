@@ -23,4 +23,6 @@ The following are board areas where I have attempted expand or improve the exist
 
 ## Current State
 
-This project is **pre-alpha** and should be considered **experimental** a this point.  Currently it is built against Hortonworks Repos, but will soon be switched to more closely follow the Apache released versions.
+This project is **archived**.  I stopped active work on it in 2018, and in 2026 I came back to it one last time to bring it up to date and cut a final `1.0` release.  It is not maintained beyond that.
+
+The `1.0` release is built against Apache Hive 4.2.1's Thrift IDL and needs Java 17 or later.  It is tested on every change against Hive 4.2.1 in binary mode, HTTP mode and with Zookeeper discovery, using the published images from my [docker-hadoop](https://github.com/timveil/docker-hadoop) project (see `test-cluster/`).  Kerberos support is still in the driver but it was last tested against kerberized HDP clusters in 2018, so treat it accordingly.  The driver jar is now about 12 MB, and its bundled dependencies are Thrift, Apache HttpClient, Commons Lang/Text, the Zookeeper client (with the Netty classes it loads) and Log4j 2.

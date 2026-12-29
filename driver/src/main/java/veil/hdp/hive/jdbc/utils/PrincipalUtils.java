@@ -16,13 +16,13 @@
 
 package veil.hdp.hive.jdbc.utils;
 
-import com.google.common.base.Splitter;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import veil.hdp.hive.jdbc.security.ServicePrincipal;
 import veil.hdp.hive.jdbc.security.UserPrincipal;
 
+import java.util.Arrays;
 import java.util.List;
 
 public final class PrincipalUtils {
@@ -43,7 +43,7 @@ public final class PrincipalUtils {
             throw new IllegalArgumentException("hostname is null or empty");
         }
 
-        List<String> strings = Splitter.on('@').splitToList(principal);
+        List<String> strings = Arrays.asList(principal.split("@", -1));
 
         if (strings.size() != 2) {
             throw new IllegalArgumentException("service principal is invalid [" + principal + ']');
@@ -54,9 +54,9 @@ public final class PrincipalUtils {
         String realm = strings.get(1);
 
 
-        List<String> serviceParts = Splitter.on('/').splitToList(firstPart);
+        List<String> serviceParts = Arrays.asList(firstPart.split("/", -1));
 
-        if (strings.size() != 2) {
+        if (serviceParts.size() != 2) {
             throw new IllegalArgumentException("service principal [" + principal + "] has invalid first part [" + firstPart + "].");
         }
 
@@ -78,7 +78,7 @@ public final class PrincipalUtils {
             throw new IllegalArgumentException("user principal is null or empty");
         }
 
-        List<String> strings = Splitter.on('@').splitToList(principal);
+        List<String> strings = Arrays.asList(principal.split("@", -1));
 
         if (strings.size() != 2) {
             throw new IllegalArgumentException("user principal is invalid [" + principal + ']');

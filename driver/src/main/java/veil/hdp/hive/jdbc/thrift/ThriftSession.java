@@ -413,23 +413,23 @@ public class ThriftSession implements AutoCloseable {
         }
         */
 
-        waitForStatementToComplete(operationHandle);
+        TGetOperationStatusResp finalStatus = waitForStatementToComplete(operationHandle);
 
         return ThriftOperation.builder()
                 .client(client)
                 .handle(operationHandle)
+                .finalStatus(finalStatus)
                 .build();
 
     }
 
-    private void waitForStatementToComplete(TOperationHandle handle) {
+    private TGetOperationStatusResp waitForStatementToComplete(TOperationHandle handle) {
         boolean isComplete = false;
+        TGetOperationStatusResp statusResp = null;
 
         TGetOperationStatusReq statusReq = new TGetOperationStatusReq(handle);
 
         while (!isComplete) {
-
-            TGetOperationStatusResp statusResp;
 
             try {
                 statusResp = client.GetOperationStatus(statusReq);
@@ -460,6 +460,8 @@ public class ThriftSession implements AutoCloseable {
 
 
         }
+
+        return statusResp;
     }
 
 

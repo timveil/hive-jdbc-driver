@@ -115,7 +115,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public int findColumn(String columnLabel) throws SQLException {
-        return ResultSetUtils.findColumnIndex(thriftOperation.getSchema(), columnLabel);
+        return HiveSQLException.translate(() -> ResultSetUtils.findColumnIndex(thriftOperation.getSchema(), columnLabel));
     }
 
     @Override
@@ -126,7 +126,7 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public ResultSetMetaData getMetaData() throws SQLException {
-        return HiveResultSetMetaData.builder().schema(thriftOperation.getSchema()).build();
+        return HiveSQLException.translate(() -> HiveResultSetMetaData.builder().schema(thriftOperation.getSchema()).build());
     }
 
 
@@ -389,12 +389,12 @@ public class HiveResultSet extends AbstractResultSet {
 
     @Override
     public boolean next() throws SQLException {
-        if (!iterator.hasNext() || (maxRows > 0 && rowCount.get() >= maxRows)) {
+        if (!HiveSQLException.translate(iterator::hasNext) || (maxRows > 0 && rowCount.get() >= maxRows)) {
             currentRow.set(null);
             return false;
         }
 
-        currentRow.set(iterator.next());
+        currentRow.set(HiveSQLException.translate(iterator::next));
 
         rowCount.incrementAndGet();
 

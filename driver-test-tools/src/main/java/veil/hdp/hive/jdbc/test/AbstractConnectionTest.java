@@ -19,7 +19,6 @@ package veil.hdp.hive.jdbc.test;
 import com.codahale.metrics.ConsoleReporter;
 import com.codahale.metrics.MetricRegistry;
 import com.codahale.metrics.Timer;
-import com.google.common.base.Stopwatch;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,14 +32,17 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public abstract class AbstractConnectionTest extends BaseTest {
 
     private static final int WARMUP = 10;
     private static final String SIMPLE_QUERY_LOAD = MetricRegistry.name(AbstractConnectionTest.class, "testSimpleQueryLoad");
     private static final String PREPARED_STATEMENT_LOAD = MetricRegistry.name(AbstractConnectionTest.class, "testPreparedStatementLoad");
-    private static MetricRegistry METRIC_REGISTRY = new MetricRegistry();
+    private static final MetricRegistry METRIC_REGISTRY = new MetricRegistry();
 
     private Connection connection;
 
@@ -61,16 +63,8 @@ public abstract class AbstractConnectionTest extends BaseTest {
             }
         }
 
-        if (METRIC_REGISTRY != null) {
-            try {
-
-                METRIC_REGISTRY.remove(SIMPLE_QUERY_LOAD);
-                METRIC_REGISTRY.remove(PREPARED_STATEMENT_LOAD);
-
-            } finally {
-                METRIC_REGISTRY = null;
-            }
-        }
+        METRIC_REGISTRY.remove(SIMPLE_QUERY_LOAD);
+        METRIC_REGISTRY.remove(PREPARED_STATEMENT_LOAD);
 
     }
 
@@ -178,11 +172,28 @@ public abstract class AbstractConnectionTest extends BaseTest {
     }
 
     @Test
-    public void testCreateTable() throws SQLException {
-        try (Statement statement = connection.createStatement()) {
-            int updated = statement.executeUpdate("create table mytesttable");
+    public void testUpdateCount() throws SQLException {
+        String table = "update_count_" + getClass().getSimpleName().toLowerCase();
 
-            log.debug("updated after create table{}", updated);
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate("drop table if exists " + table);
+            statement.executeUpdate("create table " + table + " (n int)");
+
+            try {
+                assertEquals(3, statement.executeUpdate("insert into " + table + " values (1), (2), (3)"));
+            } finally {
+                statement.executeUpdate("drop table " + table);
+            }
+        }
+    }
+
+    @Test
+    public void testInvalidSqlReportsServerError() throws SQLException {
+        try (Statement statement = connection.createStatement()) {
+            // a table needs columns, so the server rejects this; the driver must pass Hive's message through
+            SQLException e = assertThrows(SQLException.class, () -> statement.executeUpdate("create table mytesttable"));
+
+            assertTrue(e.getMessage().contains("FAILED"), e.getMessage());
         }
     }
 
@@ -286,15 +297,14 @@ public abstract class AbstractConnectionTest extends BaseTest {
 
                 log.debug("------------------------------------- start run # {}", i);
 
-                Stopwatch sw = Stopwatch.createStarted();
+                long started = System.nanoTime();
 
                 try (Timer.Context queryContext = timer.time()) {
                     executeSimpleQuery(true, false);
                 }
 
-                sw.stop();
 
-                log.debug("------------------------------------- end run # {}, took {}ms", i, sw.elapsed(TimeUnit.MILLISECONDS));
+                log.debug("------------------------------------- end run # {}, took {}ms", i, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
             }
 
             reporter.report();

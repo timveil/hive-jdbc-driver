@@ -104,6 +104,11 @@ public class WrappedTransport extends TTransport {
     }
 
     @Override
+    public void resetMessageSizeAndConsumedBytes(long l) throws TTransportException {
+        wrapped.resetMessageSizeAndConsumedBytes(l);
+    }
+
+    @Override
     public TConfiguration getConfiguration() {
         return wrapped.getConfiguration();
     }

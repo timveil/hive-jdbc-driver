@@ -27,7 +27,7 @@ public class HttpDataSourceTest extends AbstractConnectionTest {
 
         HiveDataSource ds = new HiveDataSource();
         ds.setHost(host);
-        ds.setPort(10501);
+        ds.setPort(10001);
         ds.setTransportMode(TransportMode.http);
         ds.setDatabase("tests");
 

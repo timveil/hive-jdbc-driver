@@ -17,11 +17,11 @@ To generate the java files in this module, you must first install Docker then do
 ```bash
 // run from root of driver-bindings module to build the provided Docker image
 
-docker build -t hive-jdbc-driver/thrift:0.19.0 .
+docker build -t hive-jdbc-driver/thrift:0.25.0 .
 ```
 Then run the following command to use the Docker image to compile the `.thrift` file into java classes.
 
 
 ```bash
-docker run -v "$PWD:/data" hive-jdbc-driver/thrift:0.19.0 thrift --gen java:beans,generated_annotations=suppress -out /data/src/main/java /data/src/main/resources/TCLIService.thrift
+docker run -v "$PWD:/data" hive-jdbc-driver/thrift:0.25.0 thrift --gen java:beans,generated_annotations=suppress -out /data/src/main/java /data/src/main/resources/TCLIService.thrift
 ```

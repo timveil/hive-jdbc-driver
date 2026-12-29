@@ -16,12 +16,19 @@
 
 package veil.hdp.hive.jdbc;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import veil.hdp.hive.jdbc.bindings.TGetInfoType;
+import veil.hdp.hive.jdbc.bindings.TGetInfoValue;
+import veil.hdp.hive.jdbc.thrift.HiveThriftException;
 import veil.hdp.hive.jdbc.thrift.ThriftSession;
 import veil.hdp.hive.jdbc.utils.*;
 
 import java.sql.*;
 
 public class HiveDatabaseMetaData extends AbstractDatabaseMetaData {
+
+    private static final Logger log = LogManager.getLogger(HiveDatabaseMetaData.class);
 
     // constructor
     private final HiveConnection connection;
@@ -114,7 +121,7 @@ public class HiveDatabaseMetaData extends AbstractDatabaseMetaData {
 
     @Override
     public ResultSet getCatalogs() throws SQLException {
-        return thriftSession.getCatalogs();
+        return HiveSQLException.translate(() -> thriftSession.getCatalogs());
     }
 
     @Override
@@ -124,27 +131,27 @@ public class HiveDatabaseMetaData extends AbstractDatabaseMetaData {
 
     @Override
     public ResultSet getSchemas(String catalog, String schemaPattern) throws SQLException {
-        return thriftSession.getSchemas(catalog, schemaPattern);
+        return HiveSQLException.translate(() -> thriftSession.getSchemas(catalog, schemaPattern));
     }
 
     @Override
     public ResultSet getTypeInfo() throws SQLException {
-        return thriftSession.getTypeInfo();
+        return HiveSQLException.translate(() -> thriftSession.getTypeInfo());
     }
 
     @Override
     public ResultSet getTableTypes() throws SQLException {
-        return thriftSession.getTableTypes();
+        return HiveSQLException.translate(() -> thriftSession.getTableTypes());
     }
 
     @Override
     public ResultSet getTables(String catalog, String schemaPattern, String tableNamePattern, String[] types) throws SQLException {
-        return thriftSession.getTables(catalog, schemaPattern, tableNamePattern, types);
+        return HiveSQLException.translate(() -> thriftSession.getTables(catalog, schemaPattern, tableNamePattern, types));
     }
 
     @Override
     public ResultSet getColumns(String catalog, String schemaPattern, String tableNamePattern, String columnNamePattern) throws SQLException {
-        return thriftSession.getColumns(catalog, schemaPattern, tableNamePattern, columnNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getColumns(catalog, schemaPattern, tableNamePattern, columnNamePattern));
     }
 
     @Override
@@ -184,97 +191,97 @@ public class HiveDatabaseMetaData extends AbstractDatabaseMetaData {
 
     @Override
     public ResultSet getPrimaryKeys(String catalog, String schema, String table) throws SQLException {
-        return thriftSession.getPrimaryKeys(catalog, schema, table);
+        return HiveSQLException.translate(() -> thriftSession.getPrimaryKeys(catalog, schema, table));
     }
 
     @Override
     public ResultSet getProcedures(String catalog, String schemaPattern, String procedureNamePattern) throws SQLException {
-        return thriftSession.getProcedures(catalog, schemaPattern, procedureNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getProcedures(catalog, schemaPattern, procedureNamePattern));
     }
 
     @Override
     public ResultSet getProcedureColumns(String catalog, String schemaPattern, String procedureNamePattern, String columnNamePattern) throws SQLException {
-        return thriftSession.getProcedureColumns(catalog, schemaPattern, procedureNamePattern, columnNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getProcedureColumns(catalog, schemaPattern, procedureNamePattern, columnNamePattern));
     }
 
     @Override
     public ResultSet getColumnPrivileges(String catalog, String schema, String table, String columnNamePattern) throws SQLException {
-        return thriftSession.getColumnPrivileges(catalog, schema, table, columnNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getColumnPrivileges(catalog, schema, table, columnNamePattern));
     }
 
     @Override
     public ResultSet getTablePrivileges(String catalog, String schemaPattern, String tableNamePattern) throws SQLException {
-        return thriftSession.getTablePrivileges(catalog, schemaPattern, tableNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getTablePrivileges(catalog, schemaPattern, tableNamePattern));
     }
 
     @Override
     public ResultSet getBestRowIdentifier(String catalog, String schema, String table, int scope, boolean nullable) throws SQLException {
-        return thriftSession.getBestRowIdentifier(catalog, schema, table, scope, nullable);
+        return HiveSQLException.translate(() -> thriftSession.getBestRowIdentifier(catalog, schema, table, scope, nullable));
     }
 
     @Override
     public ResultSet getVersionColumns(String catalog, String schema, String table) throws SQLException {
-        return thriftSession.getVersionColumns(catalog, schema, table);
+        return HiveSQLException.translate(() -> thriftSession.getVersionColumns(catalog, schema, table));
     }
 
     @Override
     public ResultSet getImportedKeys(String catalog, String schema, String table) throws SQLException {
-        return thriftSession.getImportedKeys(catalog, schema, table);
+        return HiveSQLException.translate(() -> thriftSession.getImportedKeys(catalog, schema, table));
     }
 
     @Override
     public ResultSet getExportedKeys(String catalog, String schema, String table) throws SQLException {
-        return thriftSession.getExportedKeys(catalog, schema, table);
+        return HiveSQLException.translate(() -> thriftSession.getExportedKeys(catalog, schema, table));
     }
 
     @Override
     public ResultSet getCrossReference(String parentCatalog, String parentSchema, String parentTable, String foreignCatalog, String foreignSchema, String foreignTable) throws SQLException {
-        return thriftSession.getCrossReference(parentCatalog, parentSchema, parentTable, foreignCatalog, foreignSchema, foreignTable);
+        return HiveSQLException.translate(() -> thriftSession.getCrossReference(parentCatalog, parentSchema, parentTable, foreignCatalog, foreignSchema, foreignTable));
     }
 
     @Override
     public ResultSet getIndexInfo(String catalog, String schema, String table, boolean unique, boolean approximate) throws SQLException {
-        return thriftSession.getIndexInfo(catalog, schema, table, unique, approximate);
+        return HiveSQLException.translate(() -> thriftSession.getIndexInfo(catalog, schema, table, unique, approximate));
     }
 
     @Override
     public ResultSet getUDTs(String catalog, String schemaPattern, String typeNamePattern, int[] types) throws SQLException {
-        return thriftSession.getUDTs(catalog, schemaPattern, typeNamePattern, types);
+        return HiveSQLException.translate(() -> thriftSession.getUDTs(catalog, schemaPattern, typeNamePattern, types));
     }
 
     @Override
     public ResultSet getSuperTypes(String catalog, String schemaPattern, String typeNamePattern) throws SQLException {
-        return thriftSession.getSuperTypes(catalog, schemaPattern, typeNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getSuperTypes(catalog, schemaPattern, typeNamePattern));
     }
 
     @Override
     public ResultSet getSuperTables(String catalog, String schemaPattern, String tableNamePattern) throws SQLException {
-        return thriftSession.getSuperTables(catalog, schemaPattern, tableNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getSuperTables(catalog, schemaPattern, tableNamePattern));
     }
 
     @Override
     public ResultSet getAttributes(String catalog, String schemaPattern, String typeNamePattern, String attributeNamePattern) throws SQLException {
-        return thriftSession.getAttributes(catalog, schemaPattern, typeNamePattern, attributeNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getAttributes(catalog, schemaPattern, typeNamePattern, attributeNamePattern));
     }
 
     @Override
     public ResultSet getClientInfoProperties() throws SQLException {
-        return thriftSession.getClientInfoProperties();
+        return HiveSQLException.translate(() -> thriftSession.getClientInfoProperties());
     }
 
     @Override
     public ResultSet getFunctions(String catalog, String schemaPattern, String functionNamePattern) throws SQLException {
-        return thriftSession.getFunctions(catalog, schemaPattern, functionNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getFunctions(catalog, schemaPattern, functionNamePattern));
     }
 
     @Override
     public ResultSet getFunctionColumns(String catalog, String schemaPattern, String functionNamePattern, String columnNamePattern) throws SQLException {
-        return thriftSession.getFunctionColumns(catalog, schemaPattern, functionNamePattern, columnNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getFunctionColumns(catalog, schemaPattern, functionNamePattern, columnNamePattern));
     }
 
     @Override
     public ResultSet getPseudoColumns(String catalog, String schemaPattern, String tableNamePattern, String columnNamePattern) throws SQLException {
-        return thriftSession.getPseudoColumns(catalog, schemaPattern, tableNamePattern, columnNamePattern);
+        return HiveSQLException.translate(() -> thriftSession.getPseudoColumns(catalog, schemaPattern, tableNamePattern, columnNamePattern));
     }
 
     @Override
@@ -944,7 +951,25 @@ public class HiveDatabaseMetaData extends AbstractDatabaseMetaData {
 
             String productName = PropertyUtils.getInstance().getValue("product.name");
 
-            return new HiveDatabaseMetaData(connection, thriftSession, DriverUtils.buildUrl(thriftSession.getProperties()), productName, VersionUtils.DRIVER_VERSION, VersionUtils.getDriverMajorVersion(), VersionUtils.getDriverMinorVersion(), VersionUtils.HIVE_VERSION, VersionUtils.getHiveMajorVersion(), VersionUtils.getHiveMinorVersion());
+            String hiveVersion = serverVersion();
+
+            return new HiveDatabaseMetaData(connection, thriftSession, DriverUtils.buildUrl(thriftSession.getProperties()), productName, VersionUtils.DRIVER_VERSION, VersionUtils.getDriverMajorVersion(), VersionUtils.getDriverMinorVersion(), hiveVersion, VersionUtils.getMajorVersion(hiveVersion), VersionUtils.getMinorVersion(hiveVersion));
+        }
+
+        // the version HiveServer2 reports, or the Hive version this driver was built against if the server won't say
+        private String serverVersion() {
+            try {
+                TGetInfoValue info = thriftSession.getServerInfo(TGetInfoType.CLI_DBMS_VER);
+                String version = info == null ? null : info.getStringValue();
+
+                if (version != null && !version.isBlank()) {
+                    return version;
+                }
+            } catch (HiveThriftException e) {
+                log.debug("server did not report its version; using the build version [{}]", VersionUtils.HIVE_VERSION, e);
+            }
+
+            return VersionUtils.HIVE_VERSION;
         }
     }
 

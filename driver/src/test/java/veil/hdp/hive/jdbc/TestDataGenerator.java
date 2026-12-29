@@ -16,7 +16,6 @@
 
 package veil.hdp.hive.jdbc;
 
-import com.google.common.base.Joiner;
 import org.apache.commons.text.RandomStringGenerator;
 
 import java.math.BigDecimal;
@@ -68,7 +67,7 @@ public class TestDataGenerator {
             row.add(randomDate.toString());
             row.add(Character.toString(randomChar));
 
-            String rowString = Joiner.on(',').join(row);
+            String rowString = String.join(",", row);
 
             System.out.println(rowString);
 

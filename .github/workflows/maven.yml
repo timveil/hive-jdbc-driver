@@ -1,7 +1,4 @@
-# This workflow will build a Java project with Maven
-# For more information see: https://help.github.com/actions/language-and-framework-guides/building-and-testing-java-with-maven
-
-name: Java CI with Maven
+name: build
 
 on:
   push:
@@ -10,19 +7,11 @@ on:
     branches: [ master ]
 
 jobs:
-  build:
-
+  test:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
-      - name: Set up JDK
-        uses: actions/setup-java@v2
-        with:
-          java-version: 17
-          cache: 'maven'
-          distribution: 'temurin'
-
-      - name: Build with Maven
-        run: mvn -B compile --file pom.xml
+      # builds with Maven in a container and runs the integration tests against docker-hadoop's published images
+      - name: Build and test against Hadoop and Hive
+        run: test-cluster/run-tests.sh

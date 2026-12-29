@@ -72,6 +72,10 @@ public class HiveStatement extends AbstractStatement {
 
     @Override
     public boolean execute(String sql) throws SQLException {
+        return HiveSQLException.translate(() -> doExecute(sql));
+    }
+
+    private boolean doExecute(String sql) throws SQLException {
 
         if (thriftOperation != null) {
             close();
@@ -188,7 +192,10 @@ public class HiveStatement extends AbstractStatement {
         }
 
         if (thriftOperation != null) {
-            thriftOperation.cancel();
+            HiveSQLException.translate(() -> {
+                thriftOperation.cancel();
+                return null;
+            });
         }
     }
 
@@ -280,7 +287,7 @@ public class HiveStatement extends AbstractStatement {
 
     @Override
     public ResultSet getGeneratedKeys() throws SQLException {
-        return thriftSession.getGeneratedKeys();
+        return HiveSQLException.translate(thriftSession::getGeneratedKeys);
     }
 
     @Override

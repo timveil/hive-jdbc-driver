@@ -17,8 +17,6 @@
 package veil.hdp.hive.jdbc.utils;
 
 
-import com.google.common.base.Splitter;
-import com.google.common.collect.Iterables;
 import org.apache.commons.lang3.RegExUtils;
 import org.apache.commons.lang3.StringUtils;
 import veil.hdp.hive.jdbc.HiveSQLException;
@@ -52,11 +50,15 @@ public final class HiveExceptionUtils {
                 list.add(new ExceptionDetails(exceptionClass, exceptionMessage));
 
             } else {
-                List<String> lineItems = Splitter.on(':').splitToList(detail);
+                // a stack frame is class:method:file:line. Hive 4 hides server stacks by default and sends a
+                // single plain message instead, which has no exception to attach to.
+                String[] lineItems = detail.split(":", -1);
 
-                ExceptionDetails exd = Iterables.getLast(list);
+                if (list.isEmpty() || lineItems.length != 4 || !StringUtils.isNumeric(lineItems[3])) {
+                    continue;
+                }
 
-                exd.add(new StackTraceElement(lineItems.get(0), lineItems.get(1), lineItems.get(2), Integer.parseInt(lineItems.get(3))));
+                list.get(list.size() - 1).add(new StackTraceElement(lineItems[0], lineItems[1], lineItems[2], Integer.parseInt(lineItems[3])));
             }
 
         }
@@ -78,10 +80,15 @@ public final class HiveExceptionUtils {
 
     private static Throwable newInstance(String className, String message, Throwable cause) {
         try {
-            return (Throwable) Class.forName(className).getConstructor(String.class, Throwable.class).newInstance(message, cause);
-        } catch (Exception e) {
-            return new HiveSQLException(MessageFormat.format("Original Exception Class [{0}], Original Exception Message [{1}]", className, message), cause);
+            // the class name comes from the server, so load it without initializing it and only build Throwables
+            Class<?> type = Class.forName(className, false, HiveExceptionUtils.class.getClassLoader());
+            if (Throwable.class.isAssignableFrom(type)) {
+                return (Throwable) type.getConstructor(String.class, Throwable.class).newInstance(message, cause);
+            }
+        } catch (ReflectiveOperationException | LinkageError e) {
+            // not a usable exception class on this side; fall back to a generic one below
         }
+        return new HiveSQLException(MessageFormat.format("Original Exception Class [{0}], Original Exception Message [{1}]", className, message), cause);
     }
 
     private static class ExceptionDetails {

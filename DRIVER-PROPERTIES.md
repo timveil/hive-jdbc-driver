@@ -52,7 +52,7 @@ The port used to by the driver to establish a connection.  If Zookeeper discover
 | :--- | :--- | :--- | :--- |
 | transportMode | `binary` | false | [hive.server2.transport.mode](https://cwiki.apache.org/confluence/display/Hive/Configuration+Properties#ConfigurationProperties-HiveServer2) |
 
-Transport Mode specifies the Thrift transport interface used to communicate with the HS2 instance.  This driver supports both `binary` and `http` modes.  This value is specified in Hive with the property `hive.server2.transport.mode`.  Because this driver bundles its `http` and `binary` versions separately, it is not necessary to use the property.  The appropriate value is set depending on the driver version used.
+Transport Mode specifies the Thrift transport interface used to communicate with the HS2 instance.  This driver supports both `binary` and `http` modes.  This value is specified in Hive with the property `hive.server2.transport.mode`.  Set `transportMode=http` to connect over HTTP.  When Zookeeper discovery finds a Hive 4 server that serves both (`all`), the value set here is kept.
 
 ### Authentication Mode
 
