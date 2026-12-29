@@ -152,6 +152,19 @@ public class StatementResultSetTest extends BaseTest {
     }
 
     @Test
+    public void convertsTextAsUtf8() throws SQLException {
+        // Thrift sends strings as UTF-8, whatever the JVM's default charset
+        String text = "caf\u00e9 \u65e5\u672c";
+
+        try (Statement statement = connection.createStatement();
+             ResultSet rs = statement.executeQuery("SELECT '" + text + "', CAST('" + text + "' AS BINARY)")) {
+            assertTrue(rs.next());
+            assertArrayEquals(text.getBytes(StandardCharsets.UTF_8), rs.getBytes(1));
+            assertEquals(text, rs.getString(2));
+        }
+    }
+
+    @Test
     public void readsPastServerPageCap() throws SQLException {
         // HiveServer2 sends at most 10000 rows a page however large the fetch size
         try (Statement statement = connection.createStatement()) {

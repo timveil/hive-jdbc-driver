@@ -36,7 +36,7 @@ public class BinaryKerberosPreAuthTest extends AbstractConnectionTest {
     public Connection createConnection(String host) throws SQLException {
         Properties properties = new Properties();
 
-        String url = "jdbc:hive2://" + host + ":10000/tests?authMode=KERBEROS&krb5Mode=PREAUTH&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
+        String url = "jdbc:hive2://" + KerberosTestSettings.host(host) + ":10000/tests?authMode=KERBEROS&krb5Mode=PREAUTH&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
 
         // PREAUTH: the application logs in itself and connects as that subject
         Subject subject;

@@ -30,7 +30,7 @@ public class BinaryKerberosOSTest extends AbstractConnectionTest {
     public Connection createConnection(String host) throws SQLException {
         Properties properties = new Properties();
 
-        String url = "jdbc:hive2://" + host + ":10000/tests?authMode=KERBEROS&krb5Mode=OS&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
+        String url = "jdbc:hive2://" + KerberosTestSettings.host(host) + ":10000/tests?authMode=KERBEROS&krb5Mode=OS&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
 
         return new HiveDriver().connect(url, properties);
     }
