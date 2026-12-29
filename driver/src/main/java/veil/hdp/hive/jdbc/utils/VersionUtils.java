@@ -42,6 +42,14 @@ public final class VersionUtils {
         return getVersionAtIndex(HIVE_VERSION, 1);
     }
 
+    public static int getMajorVersion(String version) {
+        return getVersionAtIndex(version, 0);
+    }
+
+    public static int getMinorVersion(String version) {
+        return getVersionAtIndex(version, 1);
+    }
+
     // Versions can carry a qualifier, as in "1.0-SNAPSHOT" or "4.2.1-rc0", so only each part's leading digits count.
     private static int getVersionAtIndex(String version, int index) {
         String[] parts = version.split("\\.");

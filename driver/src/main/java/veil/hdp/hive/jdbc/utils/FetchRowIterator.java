@@ -16,7 +16,6 @@
 
 package veil.hdp.hive.jdbc.utils;
 
-import com.google.common.collect.AbstractIterator;
 import veil.hdp.hive.jdbc.data.ColumnBasedSet;
 import veil.hdp.hive.jdbc.data.Row;
 

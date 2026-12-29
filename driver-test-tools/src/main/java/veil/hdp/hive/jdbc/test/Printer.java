@@ -16,7 +16,6 @@
 
 package veil.hdp.hive.jdbc.test;
 
-import com.google.common.base.Joiner;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -92,7 +91,7 @@ final class Printer {
                 }
 
                 if (printResults) {
-                    log.debug("row {} - data [{}]", counter, Joiner.on(SEPARATOR).join(row));
+                    log.debug("row {} - data [{}]", counter, String.join(SEPARATOR, row));
                 }
 
                 counter++;

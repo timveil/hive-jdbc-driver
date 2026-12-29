@@ -17,7 +17,6 @@
 package veil.hdp.hive.jdbc.utils;
 
 
-import com.google.common.base.Splitter;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -27,6 +26,7 @@ import veil.hdp.hive.jdbc.HiveSQLException;
 import java.net.URI;
 import java.sql.DriverPropertyInfo;
 import java.sql.SQLException;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
@@ -186,10 +186,40 @@ public final class DriverUtils {
 
     }
 
+    /**
+     * Splits text such as "a=1&b=2" into an ordered map. Entries are trimmed and empty ones skipped; a value may
+     * itself contain '='. An entry with no '=' or a repeated key is rejected, as it was with Guava's MapSplitter.
+     */
+    static Map<String, String> splitKeyValues(String text, String entrySeparator) {
+        Map<String, String> map = new LinkedHashMap<>();
+
+        for (String entry : text.split(Pattern.quote(entrySeparator))) {
+            entry = entry.trim();
+
+            if (entry.isEmpty()) {
+                continue;
+            }
+
+            int equals = entry.indexOf('=');
+
+            if (equals < 0) {
+                throw new IllegalArgumentException("[" + entry + "] is not a key=value pair");
+            }
+
+            String key = entry.substring(0, equals).trim();
+
+            if (map.putIfAbsent(key, entry.substring(equals + 1)) != null) {
+                throw new IllegalArgumentException("duplicate key [" + key + "]");
+            }
+        }
+
+        return map;
+    }
+
     private static void parseQueryParameters(String uriQuery, Properties properties) {
 
         if (uriQuery != null) {
-            Map<String, String> parameters = Splitter.on("&").trimResults().omitEmptyStrings().withKeyValueSeparator("=").split(uriQuery);
+            Map<String, String> parameters = splitKeyValues(uriQuery, "&");
 
             for (Entry<String, String> entry : parameters.entrySet()) {
                 String value = StringUtils.trimToNull(entry.getValue());

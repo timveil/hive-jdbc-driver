@@ -16,9 +16,6 @@
 
 package veil.hdp.hive.jdbc.utils;
 
-import com.google.common.cache.CacheBuilder;
-import com.google.common.cache.CacheLoader;
-import com.google.common.cache.LoadingCache;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import veil.hdp.hive.jdbc.HiveException;
@@ -26,26 +23,24 @@ import veil.hdp.hive.jdbc.bindings.*;
 import veil.hdp.hive.jdbc.metadata.ColumnTypeDescriptor;
 import veil.hdp.hive.jdbc.metadata.HiveType;
 
-import javax.annotation.Nonnull;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class TypeDescriptorUtils {
 
     private static final Logger log = LogManager.getLogger(TypeDescriptorUtils.class);
 
-    private static final LoadingCache<TTypeDesc, ColumnTypeDescriptor> CACHE = CacheBuilder.newBuilder()
-            .maximumSize(500)
-            .build(new ColumnTypeCacheLoader());
+    private static final int MAX_CACHED = 500;
+
+    private static final Map<TTypeDesc, ColumnTypeDescriptor> CACHE = new ConcurrentHashMap<>();
 
     public static ColumnTypeDescriptor getCachedDescriptor(TTypeDesc type) {
-        try {
-            return CACHE.get(type);
-        } catch (ExecutionException e) {
-            log.error(e.getMessage(), e);
+        // a query sees few distinct types, so a full cache is simply cleared rather than evicted entry by entry
+        if (CACHE.size() >= MAX_CACHED) {
+            CACHE.clear();
         }
 
-        return null;
+        return CACHE.computeIfAbsent(type, TypeDescriptorUtils::getDescriptor);
     }
 
     private static ColumnTypeDescriptor getDescriptor(TTypeDesc typeDesc) {
@@ -94,11 +89,4 @@ public class TypeDescriptorUtils {
         return null;
     }
 
-
-    private static class ColumnTypeCacheLoader extends CacheLoader<TTypeDesc, ColumnTypeDescriptor> {
-        @Override
-        public ColumnTypeDescriptor load(@Nonnull TTypeDesc key) {
-            return TypeDescriptorUtils.getDescriptor(key);
-        }
-    }
 }

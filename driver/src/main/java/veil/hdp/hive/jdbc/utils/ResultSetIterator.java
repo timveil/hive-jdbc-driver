@@ -16,7 +16,6 @@
 
 package veil.hdp.hive.jdbc.utils;
 
-import com.google.common.collect.AbstractIterator;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import veil.hdp.hive.jdbc.data.Row;

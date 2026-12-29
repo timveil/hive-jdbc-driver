@@ -19,7 +19,6 @@ package veil.hdp.hive.jdbc.test;
 import com.codahale.metrics.ConsoleReporter;
 import com.codahale.metrics.MetricRegistry;
 import com.codahale.metrics.Timer;
-import com.google.common.base.Stopwatch;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -281,15 +280,14 @@ public abstract class AbstractConnectionTest extends BaseTest {
 
                 log.debug("------------------------------------- start run # {}", i);
 
-                Stopwatch sw = Stopwatch.createStarted();
+                long started = System.nanoTime();
 
                 try (Timer.Context queryContext = timer.time()) {
                     executeSimpleQuery(true, false);
                 }
 
-                sw.stop();
 
-                log.debug("------------------------------------- end run # {}, took {}ms", i, sw.elapsed(TimeUnit.MILLISECONDS));
+                log.debug("------------------------------------- end run # {}, took {}ms", i, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
             }
 
             reporter.report();

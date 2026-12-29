@@ -89,27 +89,6 @@
 
         <!-- needed for zk discover -->
         <dependency>
-            <groupId>org.apache.curator</groupId>
-            <artifactId>curator-framework</artifactId>
-            <version>${curator.version}</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.apache.zookeeper</groupId>
-                    <artifactId>zookeeper</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.slf4j</groupId>
-                    <artifactId>slf4j-api</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.google.guava</groupId>
-                    <artifactId>guava</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-
-        <!-- needed for zk discover -->
-        <dependency>
             <groupId>org.apache.zookeeper</groupId>
             <artifactId>zookeeper</artifactId>
             <version>${zookeeper.version}</version>
@@ -131,13 +110,17 @@
                     <groupId>jline</groupId>
                     <artifactId>jline</artifactId>
                 </exclusion>
+                <!-- the client uses its NIO socket unless told to use Netty -->
+                <exclusion>
+                    <groupId>io.netty</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <!-- a logging backend; the driver logs through Log4j 2 -->
+                <exclusion>
+                    <groupId>ch.qos.logback</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
             </exclusions>
-        </dependency>
-
-        <dependency>
-            <groupId>com.google.guava</groupId>
-            <artifactId>guava</artifactId>
-            <version>${guava.version}</version>
         </dependency>
 
         <dependency>
@@ -195,6 +178,8 @@
                         <configuration>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer" />
+                                <!-- several jars ship the same service file; merge them rather than keep only one -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
                             </transformers>
                             <filters>
                                 <filter>
@@ -203,6 +188,12 @@
                                         <include>**/*.class</include>
                                         <include>**/*.MF</include>
                                         <include>**/driver-config.properties</include>
+                                        <!-- lets DriverManager find the driver without Class.forName -->
+                                        <include>META-INF/services/java.sql.Driver</include>
+                                        <!-- how the Log4j 2 API finds the core bundled with it -->
+                                        <include>META-INF/services/org.apache.logging.log4j.*</include>
+                                        <!-- the index Log4j 2 needs to find its appenders and layouts -->
+                                        <include>**/Log4j2Plugins.dat</include>
                                     </includes>
                                 </filter>
                             </filters>

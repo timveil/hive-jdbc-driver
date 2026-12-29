@@ -16,12 +16,18 @@
 
 package veil.hdp.hive.jdbc;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import veil.hdp.hive.jdbc.bindings.TGetInfoType;
+import veil.hdp.hive.jdbc.thrift.HiveThriftException;
 import veil.hdp.hive.jdbc.thrift.ThriftSession;
 import veil.hdp.hive.jdbc.utils.*;
 
 import java.sql.*;
 
 public class HiveDatabaseMetaData extends AbstractDatabaseMetaData {
+
+    private static final Logger log = LogManager.getLogger(HiveDatabaseMetaData.class);
 
     // constructor
     private final HiveConnection connection;
@@ -944,7 +950,24 @@ public class HiveDatabaseMetaData extends AbstractDatabaseMetaData {
 
             String productName = PropertyUtils.getInstance().getValue("product.name");
 
-            return new HiveDatabaseMetaData(connection, thriftSession, DriverUtils.buildUrl(thriftSession.getProperties()), productName, VersionUtils.DRIVER_VERSION, VersionUtils.getDriverMajorVersion(), VersionUtils.getDriverMinorVersion(), VersionUtils.HIVE_VERSION, VersionUtils.getHiveMajorVersion(), VersionUtils.getHiveMinorVersion());
+            String hiveVersion = serverVersion();
+
+            return new HiveDatabaseMetaData(connection, thriftSession, DriverUtils.buildUrl(thriftSession.getProperties()), productName, VersionUtils.DRIVER_VERSION, VersionUtils.getDriverMajorVersion(), VersionUtils.getDriverMinorVersion(), hiveVersion, VersionUtils.getMajorVersion(hiveVersion), VersionUtils.getMinorVersion(hiveVersion));
+        }
+
+        // the version HiveServer2 reports, or the Hive version this driver was built against if the server won't say
+        private String serverVersion() {
+            try {
+                String version = thriftSession.getServerInfo(TGetInfoType.CLI_DBMS_VER).getStringValue();
+
+                if (version != null && !version.isBlank()) {
+                    return version;
+                }
+            } catch (HiveThriftException e) {
+                log.debug("server did not report its version; using the build version [{}]", VersionUtils.HIVE_VERSION, e);
+            }
+
+            return VersionUtils.HIVE_VERSION;
         }
     }
 
