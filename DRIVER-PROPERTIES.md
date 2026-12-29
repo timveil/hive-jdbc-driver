@@ -94,7 +94,7 @@ The Thrift Protocol Version or `TProtocolVersion` is defined in the `TCLIService
 | :--- | :--- | :--- | :--- |
 | thriftTransportTimeout | `10000` | false | none |
 
-The amount of time, in milliseconds, that the driver will wait for Thrift's `TTransport.open()` method to execute.
+The amount of time, in milliseconds, that the driver will wait for Thrift's `TTransport.open()` method to execute.  A JDBC login timeout, from `DriverManager.setLoginTimeout()` or `HiveDataSource.setLoginTimeout()`, sets this value too; an explicit `thriftTransportTimeout` in the URL or connection properties takes precedence over `DriverManager`'s.
 
 ### Fetch Size
 

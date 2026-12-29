@@ -24,24 +24,31 @@ import java.sql.SQLFeatureNotSupportedException;
 import java.util.logging.Logger;
 
 class AbstractDataSource implements DataSource {
+
+    private PrintWriter logWriter;
     @Override
     public final <T> T unwrap(Class<T> iface) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        if (iface.isInstance(this)) {
+            return iface.cast(this);
+        }
+
+        throw new HiveSQLException(getClass().getName() + " does not wrap " + iface.getName());
     }
 
     @Override
     public final boolean isWrapperFor(Class<?> iface) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        return iface.isInstance(this);
     }
 
+    // the driver logs through Log4j 2, so a log writer is accepted but never written to
     @Override
     public final PrintWriter getLogWriter() throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        return logWriter;
     }
 
     @Override
     public final void setLogWriter(PrintWriter out) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        logWriter = out;
     }
 
     @Override
