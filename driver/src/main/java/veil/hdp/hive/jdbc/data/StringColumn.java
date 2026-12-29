@@ -21,6 +21,7 @@ import veil.hdp.hive.jdbc.utils.SqlDateTimeUtils;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.sql.Date;
 import java.sql.Time;
 import java.sql.Timestamp;
@@ -140,7 +141,7 @@ public class StringColumn extends AbstractColumn<String> {
     @Override
     public InputStream asInputStream() {
         if (value != null) {
-            return new ByteArrayInputStream(value.getBytes());
+            return new ByteArrayInputStream(value.getBytes(StandardCharsets.UTF_8));
         }
 
         return null;
@@ -149,7 +150,7 @@ public class StringColumn extends AbstractColumn<String> {
     @Override
     public byte[] asByteArray() {
         if (value != null) {
-            return value.getBytes();
+            return value.getBytes(StandardCharsets.UTF_8);
         }
 
         return null;

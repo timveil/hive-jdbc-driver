@@ -19,6 +19,7 @@ package veil.hdp.hive.jdbc.data;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 
 public class BinaryColumn extends AbstractColumn<byte[]> {
 
@@ -36,7 +37,7 @@ public class BinaryColumn extends AbstractColumn<byte[]> {
     @Override
     public String asString() {
         if (value != null) {
-            return new String(value);
+            return new String(value, StandardCharsets.UTF_8);
         }
 
         return null;
