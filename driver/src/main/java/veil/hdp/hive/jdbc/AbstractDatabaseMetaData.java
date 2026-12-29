@@ -21,12 +21,16 @@ import java.sql.*;
 abstract class AbstractDatabaseMetaData implements DatabaseMetaData {
     @Override
     public final <T> T unwrap(Class<T> iface) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        if (iface.isInstance(this)) {
+            return iface.cast(this);
+        }
+
+        throw new HiveSQLException(getClass().getName() + " does not wrap " + iface.getName());
     }
 
     @Override
     public final boolean isWrapperFor(Class<?> iface) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        return iface.isInstance(this);
     }
 
     @Override

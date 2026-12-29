@@ -24,6 +24,7 @@ import veil.hdp.hive.jdbc.HiveDriverProperty;
 import veil.hdp.hive.jdbc.HiveSQLException;
 
 import java.net.URI;
+import java.sql.DriverManager;
 import java.sql.DriverPropertyInfo;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
@@ -68,6 +69,13 @@ public final class DriverUtils {
 
         // load defaults
         loadDefaultProperties(properties);
+
+        // DriverManager's login timeout bounds opening the transport, unless the caller sets thriftTransportTimeout
+        int loginTimeout = DriverManager.getLoginTimeout();
+
+        if (loginTimeout > 0) {
+            HiveDriverProperty.THRIFT_TRANSPORT_TIMEOUT.set(properties, Math.multiplyExact(loginTimeout, 1000));
+        }
 
         // loads properties supplied by the JDBC api Driver.connect method
         loadSuppliedProperties(suppliedProperties, properties);

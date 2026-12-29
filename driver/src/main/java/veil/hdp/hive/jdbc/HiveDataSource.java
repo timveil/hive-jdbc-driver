@@ -43,6 +43,9 @@ public class HiveDataSource extends AbstractDataSource {
     private AuthenticationMode authMode;
     private Integer thriftVersion;
     private Integer thriftTransportTimeout;
+
+    // seconds; 0 leaves the thrift transport timeout as configured
+    private int loginTimeout;
     private Integer thriftSocketTimeout;
     private Integer thriftConnectionTimeout;
     private Boolean sslEnabled;
@@ -368,6 +371,20 @@ public class HiveDataSource extends AbstractDataSource {
     }
 
     @Override
+    public int getLoginTimeout() throws SQLException {
+        return loginTimeout;
+    }
+
+    @Override
+    public void setLoginTimeout(int seconds) throws SQLException {
+        if (seconds < 0) {
+            throw new HiveSQLException("login timeout can't be negative: " + seconds);
+        }
+
+        loginTimeout = seconds;
+    }
+
+    @Override
     public Connection getConnection() throws SQLException {
 
         HiveDriver driver = new HiveDriver();
@@ -413,6 +430,11 @@ public class HiveDataSource extends AbstractDataSource {
 
         HiveDriverProperty.THRIFT_PROTOCOL_VERSION.set(properties, thriftVersion);
         HiveDriverProperty.THRIFT_TRANSPORT_TIMEOUT.set(properties, thriftTransportTimeout);
+
+        // opening the transport is the login, so the JDBC login timeout bounds it
+        if (loginTimeout > 0) {
+            HiveDriverProperty.THRIFT_TRANSPORT_TIMEOUT.set(properties, Math.multiplyExact(loginTimeout, 1000));
+        }
         HiveDriverProperty.THRIFT_SOCKET_TIMEOUT.set(properties, thriftSocketTimeout);
         HiveDriverProperty.THRIFT_CONNECTION_TIMEOUT.set(properties, thriftConnectionTimeout);
         HiveDriverProperty.SSL_ENABLED.set(properties, sslEnabled);

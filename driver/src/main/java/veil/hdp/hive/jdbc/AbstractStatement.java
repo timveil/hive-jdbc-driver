@@ -17,26 +17,47 @@
 package veil.hdp.hive.jdbc;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 abstract class AbstractStatement implements Statement {
+
+    private final List<String> batch = new ArrayList<>();
+
     @Override
     public final void setCursorName(String name) throws SQLException {
         throw HiveDriver.notImplemented(this.getClass());
     }
 
+    // Hive has no batch API, so a batch runs its statements one at a time
     @Override
-    public final void addBatch(String sql) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+    public void addBatch(String sql) throws SQLException {
+        batch.add(sql);
     }
 
     @Override
-    public final void clearBatch() throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+    public void clearBatch() throws SQLException {
+        batch.clear();
     }
 
     @Override
-    public final int[] executeBatch() throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+    public int[] executeBatch() throws SQLException {
+        int[] counts = new int[batch.size()];
+
+        try {
+            for (int i = 0; i < counts.length; i++) {
+                try {
+                    counts[i] = executeUpdate(batch.get(i));
+                } catch (SQLException e) {
+                    throw new BatchUpdateException(e.getMessage(), e.getSQLState(), e.getErrorCode(), Arrays.copyOf(counts, i), e);
+                }
+            }
+
+            return counts;
+        } finally {
+            batch.clear();
+        }
     }
 
     @Override
@@ -71,12 +92,16 @@ abstract class AbstractStatement implements Statement {
 
     @Override
     public final <T> T unwrap(Class<T> iface) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        if (iface.isInstance(this)) {
+            return iface.cast(this);
+        }
+
+        throw new HiveSQLException(getClass().getName() + " does not wrap " + iface.getName());
     }
 
     @Override
     public final boolean isWrapperFor(Class<?> iface) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        return iface.isInstance(this);
     }
 
     @Override

@@ -67,11 +67,15 @@ class AbstractParameterMetaData implements ParameterMetaData {
 
     @Override
     public <T> T unwrap(Class<T> iface) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        if (iface.isInstance(this)) {
+            return iface.cast(this);
+        }
+
+        throw new HiveSQLException(getClass().getName() + " does not wrap " + iface.getName());
     }
 
     @Override
     public boolean isWrapperFor(Class<?> iface) throws SQLException {
-        throw HiveDriver.notImplemented(this.getClass());
+        return iface.isInstance(this);
     }
 }
