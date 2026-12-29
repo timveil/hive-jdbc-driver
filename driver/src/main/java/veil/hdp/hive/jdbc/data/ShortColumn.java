@@ -22,19 +22,15 @@ public class ShortColumn extends AbstractColumn<Short> {
         super(value);
     }
 
-    @Override
-    public Short getValue() {
-        return value != null ? value : 0;
-    }
 
     @Override
     public Short asShort() {
-        return getValue();
+        return value;
     }
 
     @Override
     public String asString() {
-        return Short.toString(getValue());
+        return value != null ? value.toString() : null;
     }
 
     @Override
@@ -48,24 +44,24 @@ public class ShortColumn extends AbstractColumn<Short> {
 
     @Override
     public Float asFloat() {
-        return getValue().floatValue();
+        return value != null ? value.floatValue() : null;
     }
 
 
     @Override
     public Integer asInt() {
-        return getValue().intValue();
+        return value != null ? value.intValue() : null;
 
     }
 
     @Override
     public Double asDouble() {
-        return getValue().doubleValue();
+        return value != null ? value.doubleValue() : null;
     }
 
     @Override
     public Long asLong() {
-        return getValue().longValue();
+        return value != null ? value.longValue() : null;
     }
 
 
@@ -73,6 +69,6 @@ public class ShortColumn extends AbstractColumn<Short> {
     public Byte asByte() {
         log.warn("may lose precision going from {} to {}; value [{}]", Short.class, Byte.class, value);
 
-        return getValue().byteValue();
+        return value != null ? value.byteValue() : null;
     }
 }

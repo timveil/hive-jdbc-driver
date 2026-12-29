@@ -139,7 +139,15 @@ public class ThriftTransport implements AutoCloseable {
                 throw new HiveException("invalid transport mode [" + mode + ']');
             }
 
-            ThriftUtils.openTransport(transport, HiveDriverProperty.THRIFT_TRANSPORT_TIMEOUT.getInt(properties));
+            try {
+                ThriftUtils.openTransport(transport, HiveDriverProperty.THRIFT_TRANSPORT_TIMEOUT.getInt(properties));
+            } catch (RuntimeException e) {
+                for (Closeable closeable : closeableList) {
+                    DriverUtils.close(closeable);
+                }
+
+                throw e;
+            }
 
             return new ThriftTransport(transport, closeableList);
         }

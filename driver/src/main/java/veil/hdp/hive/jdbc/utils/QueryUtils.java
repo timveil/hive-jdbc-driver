@@ -49,7 +49,8 @@ public final class QueryUtils {
 
     public static void setDatabaseSchema(HiveConnection connection, String schema) throws SQLException {
         try (Statement statement = connection.createStatement()) {
-            statement.executeUpdate("USE " + schema);
+            // a backtick-quoted identifier escapes a backtick by doubling it
+            statement.executeUpdate("USE `" + schema.replace("`", "``") + '`');
         }
     }
 

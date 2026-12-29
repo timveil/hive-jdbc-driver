@@ -38,6 +38,7 @@ import javax.security.auth.login.LoginException;
 import java.io.IOException;
 import java.security.PrivilegedActionException;
 import java.security.PrivilegedExceptionAction;
+import java.time.Instant;
 import java.util.List;
 import java.util.Properties;
 
@@ -71,7 +72,13 @@ public class KerberosRequestInterceptor implements HttpRequestInterceptor {
             if (cookies != null && !cookies.isEmpty()) {
 
                 for (Cookie cookie : cookies) {
-                    log.debug("cookie name [{}], cookie value [{}]", cookie.getName(), cookie.getValue());
+                    // the value is a credential, so it isn't logged
+                    log.debug("cookie name [{}]", cookie.getName());
+
+                    if (cookie.isExpired(Instant.now())) {
+                        log.debug("cookie name [{}] has expired; skipping", cookie.getName());
+                        continue;
+                    }
 
                     if (cookie.isSecure() && !HiveDriverProperty.SSL_ENABLED.getBoolean(properties)) {
                         log.debug("cookie name [{}] is secure but SSL is not enabled; skipping", cookie.getName());
@@ -109,9 +116,10 @@ public class KerberosRequestInterceptor implements HttpRequestInterceptor {
                     return new String(BASE_64.encode(token));
                 });
 
-                httpRequest.addHeader("Authorization: Negotiate ", header);
+                httpRequest.addHeader("Authorization", "Negotiate " + header);
             } catch (LoginException | PrivilegedActionException e) {
-                log.error(e.getMessage(), e);
+                // sending the request without credentials would only hide this behind a 401
+                throw new HttpException("Kerberos authentication failed: " + e.getMessage(), e);
             }
         }
 

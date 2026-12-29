@@ -19,6 +19,7 @@ package veil.hdp.hive.jdbc;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import veil.hdp.hive.jdbc.bindings.TOperationHandle;
 import veil.hdp.hive.jdbc.thrift.ThriftOperation;
 import veil.hdp.hive.jdbc.thrift.ThriftSession;
 import veil.hdp.hive.jdbc.utils.Constants;
@@ -42,6 +43,8 @@ public class HiveStatement extends AbstractStatement {
     private final AtomicBoolean closed = new AtomicBoolean(true);
     // private
     private ThriftOperation thriftOperation = null;
+    // set while a query runs, so cancel() from another thread can reach it
+    private volatile TOperationHandle runningHandle = null;
     // public getter & setter
     private int queryTimeout;
     private int maxRows;
@@ -77,11 +80,17 @@ public class HiveStatement extends AbstractStatement {
 
     private boolean doExecute(String sql) throws SQLException {
 
-        if (thriftOperation != null) {
-            close();
+        if (isClosed()) {
+            throw new HiveSQLException("Cannot execute.  Statement is closed.");
         }
 
-        thriftOperation = thriftSession.executeSql(sql, queryTimeout);
+        closeCurrentResults();
+
+        try {
+            thriftOperation = thriftSession.executeSql(sql, queryTimeout, handle -> runningHandle = handle);
+        } finally {
+            runningHandle = null;
+        }
 
         if (thriftOperation.hasResultSet()) {
 
@@ -104,6 +113,20 @@ public class HiveStatement extends AbstractStatement {
         }
 
 
+    }
+
+    private void closeCurrentResults() throws SQLException {
+        updateCount = -1;
+
+        if (resultSet != null) {
+            DriverUtils.close(resultSet);
+            resultSet = null;
+        }
+
+        if (thriftOperation != null) {
+            DriverUtils.close(thriftOperation);
+            thriftOperation = null;
+        }
     }
 
     @Override
@@ -166,7 +189,12 @@ public class HiveStatement extends AbstractStatement {
 
     @Override
     public void setFetchSize(int rows) throws SQLException {
-        this.fetchSize = rows;
+        if (rows < 0) {
+            throw new HiveSQLException("The fetch size can't be negative: " + rows);
+        }
+
+        // 0 asks for the driver's default
+        this.fetchSize = rows == 0 ? HiveDriverProperty.FETCH_SIZE.getInt(thriftSession.getProperties()) : rows;
     }
 
     @Override
@@ -191,9 +219,11 @@ public class HiveStatement extends AbstractStatement {
             throw new HiveSQLException("Cannot 'cancel' Statement.  Connection is closed.");
         }
 
-        if (thriftOperation != null) {
+        TOperationHandle handle = runningHandle;
+
+        if (handle != null) {
             HiveSQLException.translate(() -> {
-                thriftOperation.cancel();
+                thriftSession.cancelOperation(handle);
                 return null;
             });
         }
@@ -263,14 +293,24 @@ public class HiveStatement extends AbstractStatement {
         log.warn("no-op for method setEscapeProcessing()");
     }
 
+    // Hive returns one result per statement, so there is never another; per the spec the current one is closed
+    // and getUpdateCount() becomes -1, which is what ends a caller's results loop
     @Override
     public boolean getMoreResults() throws SQLException {
-        return Boolean.FALSE;
+        return getMoreResults(CLOSE_CURRENT_RESULT);
     }
 
     @Override
     public boolean getMoreResults(int current) throws SQLException {
-        return Boolean.FALSE;
+        updateCount = -1;
+
+        if (current != KEEP_CURRENT_RESULT && resultSet != null) {
+            DriverUtils.close(resultSet);
+        }
+
+        resultSet = null;
+
+        return false;
     }
 
     @Override

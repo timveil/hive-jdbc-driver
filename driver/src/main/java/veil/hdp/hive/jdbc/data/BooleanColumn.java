@@ -21,14 +21,10 @@ public class BooleanColumn extends AbstractColumn<Boolean> {
         super(value);
     }
 
-    @Override
-    public Boolean getValue() {
-        return value != null ? value : false;
-    }
 
     @Override
     public Boolean asBoolean() {
-        return getValue();
+        return value;
     }
 
 

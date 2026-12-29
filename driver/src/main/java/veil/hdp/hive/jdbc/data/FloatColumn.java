@@ -21,26 +21,22 @@ public class FloatColumn extends AbstractColumn<Float> {
         super(value);
     }
 
-    @Override
-    public Float getValue() {
-        return value != null ? value : 0;
-    }
 
     @Override
     public Float asFloat() {
-        return getValue();
+        return value;
     }
 
     @Override
     public String asString() {
-        return Float.toString(getValue());
+        return value != null ? value.toString() : null;
     }
 
     @Override
     public Integer asInt() {
         log.warn("may lose precision going from {} to {}; value [{}]", Float.class, Integer.class, value);
 
-        return getValue().intValue();
+        return value != null ? value.intValue() : null;
 
     }
 
@@ -48,19 +44,19 @@ public class FloatColumn extends AbstractColumn<Float> {
     public Long asLong() {
         log.warn("may lose precision going from {} to {}; value [{}]", Float.class, Long.class, value);
 
-        return getValue().longValue();
+        return value != null ? value.longValue() : null;
     }
 
     @Override
     public Double asDouble() {
-        return getValue().doubleValue();
+        return value != null ? value.doubleValue() : null;
     }
 
     @Override
     public Short asShort() {
         log.warn("may lose precision going from {} to {}; value [{}]", Float.class, Short.class, value);
 
-        return getValue().shortValue();
+        return value != null ? value.shortValue() : null;
     }
 
 
@@ -68,6 +64,6 @@ public class FloatColumn extends AbstractColumn<Float> {
     public Byte asByte() {
         log.warn("may lose precision going from {} to {}; value [{}]", Float.class, Byte.class, value);
 
-        return getValue().byteValue();
+        return value != null ? value.byteValue() : null;
     }
 }

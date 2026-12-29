@@ -25,14 +25,11 @@ public class ResultSetIterator extends AbstractIterator<Row> {
     private static final Logger log = LogManager.getLogger(ResultSetIterator.class);
 
     private final FetchIterator fetchIterator;
-    private final int fetchSize;
 
-    private int index = 0;
     private FetchRowIterator fetchRowIterator;
 
-    public ResultSetIterator(FetchIterator fetchIterator, int fetchSize) {
+    public ResultSetIterator(FetchIterator fetchIterator) {
         this.fetchIterator = fetchIterator;
-        this.fetchSize = fetchSize;
     }
 
     @Override
@@ -40,48 +37,21 @@ public class ResultSetIterator extends AbstractIterator<Row> {
 
         while (true) {
 
-
             if (fetchRowIterator == null) {
-                // no rows inside a page available; go get them
-
-                if (fetchIterator.hasNext()) {
-                    // there is another page available, so create the row iterator
-                    fetchRowIterator = new FetchRowIterator(fetchIterator.next());
-                } else {
-                    // no more pages, so its the end of the line
+                if (!fetchIterator.hasNext()) {
                     return endOfData();
                 }
 
+                fetchRowIterator = new FetchRowIterator(fetchIterator.next());
             }
 
-            boolean moreRowsInPage = fetchRowIterator.hasNext();
-
-            if (moreRowsInPage) {
-
-                // the page has more results
-                index++;
-
+            if (fetchRowIterator.hasNext()) {
                 return fetchRowIterator.next();
-
-            } else {
-
-                if (index < fetchSize) {
-
-                    // the page has no more results and the rowCount is < fetchSize; then i don't need
-                    // to go back to the server to know if i'm done.
-                    //
-                    // for example rowCount = 10; fetchSize = 100; then no need to look for another page
-                    //
-                    return endOfData();
-
-                } else if (index == fetchSize) {
-
-                    // the page has no more results, but rowCount = fetchSize.  need to check server for more results
-                    fetchRowIterator = null;
-
-                    index = 0;
-                }
             }
+
+            // a short page doesn't mean the end: HiveServer2 caps each page (hive.server2.thrift.resultset.max.fetch.size)
+            // below a large fetch size, so only an empty page ends the results
+            fetchRowIterator = null;
         }
     }
 }

@@ -20,16 +20,23 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
 
-public class BinaryColumn extends AbstractColumn<ByteBuffer> {
+public class BinaryColumn extends AbstractColumn<byte[]> {
+
+    // the buffer Thrift reads into can be a slice of the whole response frame, so only its remaining bytes belong to the value
     BinaryColumn(ByteBuffer value) {
-        super(value);
+        super(value == null ? null : toBytes(value));
     }
 
+    private static byte[] toBytes(ByteBuffer buffer) {
+        byte[] bytes = new byte[buffer.remaining()];
+        buffer.duplicate().get(bytes);
+        return bytes;
+    }
 
     @Override
     public String asString() {
         if (value != null) {
-            return new String(asByteArray());
+            return new String(value);
         }
 
         return null;
@@ -37,17 +44,13 @@ public class BinaryColumn extends AbstractColumn<ByteBuffer> {
 
     @Override
     public byte[] asByteArray() {
-        if (value != null) {
-            return value.array();
-        }
-
-        return null;
+        return value;
     }
 
     @Override
     public InputStream asInputStream() {
         if (value != null) {
-            return new ByteArrayInputStream(value.array());
+            return new ByteArrayInputStream(value);
         }
 
         return null;
