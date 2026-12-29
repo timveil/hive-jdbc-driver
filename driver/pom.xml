@@ -21,7 +21,7 @@
     <parent>
         <groupId>veil.hdp.hive</groupId>
         <artifactId>hive-jdbc</artifactId>
-        <version>1.0</version>
+        <version>1.1</version>
     </parent>
 
     <name>Hive Driver</name>
@@ -33,13 +33,13 @@
         <dependency>
             <groupId>veil.hdp.hive</groupId>
             <artifactId>driver-bindings</artifactId>
-            <version>1.0</version>
+            <version>1.1</version>
         </dependency>
 
         <dependency>
             <groupId>veil.hdp.hive</groupId>
             <artifactId>driver-test-tools</artifactId>
-            <version>1.0</version>
+            <version>1.1</version>
             <scope>test</scope>
         </dependency>
 
