@@ -1,0 +1,20 @@
+jar,version,bytes,source
+Apache Hive standalone,0.14.0,15301249,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/0.14.0/hive-jdbc-0.14.0-standalone.jar
+Apache Hive standalone,1.0.1,14702523,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/1.0.1/hive-jdbc-1.0.1-standalone.jar
+Apache Hive standalone,1.1.1,43501117,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/1.1.1/hive-jdbc-1.1.1-standalone.jar
+Apache Hive standalone,1.2.2,35410533,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/1.2.2/hive-jdbc-1.2.2-standalone.jar
+Apache Hive standalone,2.0.1,50889746,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/2.0.1/hive-jdbc-2.0.1-standalone.jar
+Apache Hive standalone,2.1.1,61563116,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/2.1.1/hive-jdbc-2.1.1-standalone.jar
+Apache Hive standalone,2.2.0,70236369,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/2.2.0/hive-jdbc-2.2.0-standalone.jar
+Apache Hive standalone,2.3.3,59625661,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/2.3.3/hive-jdbc-2.3.3-standalone.jar
+Apache Hive standalone,2.3.10,64868865,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/2.3.10/hive-jdbc-2.3.10-standalone.jar
+Apache Hive standalone,3.0.0,100147948,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/3.0.0/hive-jdbc-3.0.0-standalone.jar
+Apache Hive standalone,3.1.0,74326035,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/3.1.0/hive-jdbc-3.1.0-standalone.jar
+Apache Hive standalone,3.1.3,72843348,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/3.1.3/hive-jdbc-3.1.3-standalone.jar
+Apache Hive standalone,4.0.0,101532468,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/4.0.0/hive-jdbc-4.0.0-standalone.jar
+Apache Hive standalone,4.0.1,43636739,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/4.0.1/hive-jdbc-4.0.1-standalone.jar
+Apache Hive standalone,4.1.0,48347117,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/4.1.0/hive-jdbc-4.1.0-standalone.jar
+Apache Hive standalone,4.2.0,48511043,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/4.2.0/hive-jdbc-4.2.0-standalone.jar
+Apache Hive standalone,4.2.1,48513880,https://repo1.maven.org/maven2/org/apache/hive/hive-jdbc/4.2.1/hive-jdbc-4.2.1-standalone.jar
+hive-jdbc-uber-jar,3.1.3,15919911,https://github.com/timveil/hive-jdbc-uber-jar/releases/tag/v3.1.3
+This driver,1.0,12763932,https://github.com/timveil/hive-jdbc-driver/releases/tag/v1.0
