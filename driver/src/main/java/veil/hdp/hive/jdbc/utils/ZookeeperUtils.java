@@ -25,6 +25,7 @@ import org.apache.zookeeper.Watcher.Event.KeeperState;
 import org.apache.zookeeper.ZooKeeper;
 import veil.hdp.hive.jdbc.HiveDriverProperty;
 import veil.hdp.hive.jdbc.HiveException;
+import veil.hdp.hive.jdbc.TransportMode;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -109,6 +110,14 @@ final class ZookeeperUtils {
                         log.debug("ignoring zookeeper property [{}] with value [{}]", key, value);
                     }
                 }
+            }
+
+            // hive.server2.thrift.port above is the binary port; an http connection needs the registered http port
+            String httpPort = StringUtils.trimToNull(config.get("hive.server2.thrift.http.port"));
+
+            if (httpPort != null && TransportMode.http.name().equalsIgnoreCase(HiveDriverProperty.TRANSPORT_MODE.get(properties))) {
+                log.debug("using http port [{}] from zookeeper", httpPort);
+                HiveDriverProperty.PORT_NUMBER.set(properties, httpPort);
             }
 
 
