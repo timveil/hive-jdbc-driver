@@ -19,6 +19,7 @@ package veil.hdp.hive.jdbc;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import veil.hdp.hive.jdbc.bindings.TGetInfoType;
+import veil.hdp.hive.jdbc.bindings.TGetInfoValue;
 import veil.hdp.hive.jdbc.thrift.HiveThriftException;
 import veil.hdp.hive.jdbc.thrift.ThriftSession;
 import veil.hdp.hive.jdbc.utils.*;
@@ -958,7 +959,8 @@ public class HiveDatabaseMetaData extends AbstractDatabaseMetaData {
         // the version HiveServer2 reports, or the Hive version this driver was built against if the server won't say
         private String serverVersion() {
             try {
-                String version = thriftSession.getServerInfo(TGetInfoType.CLI_DBMS_VER).getStringValue();
+                TGetInfoValue info = thriftSession.getServerInfo(TGetInfoType.CLI_DBMS_VER);
+                String version = info == null ? null : info.getStringValue();
 
                 if (version != null && !version.isBlank()) {
                     return version;

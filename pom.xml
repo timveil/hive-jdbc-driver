@@ -29,9 +29,21 @@
     <modules>
         <module>driver-bindings</module>
         <module>driver</module>
-        <module>apache-driver</module>
         <module>driver-test-tools</module>
     </modules>
+
+    <profiles>
+        <!-- the comparison tests use Apache Hive 4's driver, which needs Java 21; the driver itself builds on 17 -->
+        <profile>
+            <id>apache-driver</id>
+            <activation>
+                <jdk>[21,)</jdk>
+            </activation>
+            <modules>
+                <module>apache-driver</module>
+            </modules>
+        </profile>
+    </profiles>
 
     <properties>
         <maven.compiler.target>17</maven.compiler.target>

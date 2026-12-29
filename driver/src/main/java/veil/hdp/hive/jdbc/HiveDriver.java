@@ -75,11 +75,11 @@ public class HiveDriver implements Driver {
                 PropertyUtils.getInstance().getValue("hive.version"),
                 PropertyUtils.getInstance().getValue("thrift.protocol.version.default"));
 
-        url = StringUtils.trimToNull(url);
+        String trimmedUrl = StringUtils.trimToNull(url);
 
-        if (acceptsURL(url)) {
-            Properties properties = DriverUtils.buildProperties(url, info);
-            return HiveSQLException.translate(() -> connect(properties));
+        if (acceptsURL(trimmedUrl)) {
+            // building the properties can run zookeeper discovery, which fails with unchecked exceptions too
+            return HiveSQLException.translate(() -> connect(DriverUtils.buildProperties(trimmedUrl, info)));
         }
 
         return null;
