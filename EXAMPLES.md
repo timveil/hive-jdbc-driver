@@ -28,6 +28,9 @@ The host and port are Zookeeper's.  The driver picks one registered HiveServer2 
 ```
 jdbc:hive2://zkhost:2181/default?zkEnabled=true
 
+# over http, when the server registers both (Hive 4's transport mode all)
+jdbc:hive2://zkhost:2181/default?zkEnabled=true&transportMode=http
+
 # HiveServer2 instances registered under a namespace other than hiveserver2
 jdbc:hive2://zkhost:2181/default?zkEnabled=true&zkNamespace=hiveserver2-interactive
 ```
