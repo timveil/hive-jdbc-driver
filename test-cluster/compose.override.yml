@@ -1,6 +1,7 @@
 # Layered over docker-hadoop's compose.yml by run-tests.sh. The driver's tests reach HiveServer2 over binary
 # (10000) and HTTP (10001) transport and find it through ZooKeeper (2181), all at one host name, so ZooKeeper
-# shares HiveServer2's network. Nothing is published on the host, so it can run beside another cluster.
+# shares HiveServer2's network. The Kerberos tests use a second, kerberized HiveServer2 and a KDC. Nothing is
+# published on the host, so it can run beside another cluster.
 services:
   namenode:
     ports: !reset []
@@ -8,6 +9,13 @@ services:
     ports: !reset []
   historyserver:
     ports: !reset []
+
+  # the kerberized HiveServer2 reaches the metastore as hive, which must be a proxy user, as hadoop already is,
+  # to call the metastore's notification API
+  metastore:
+    environment:
+      CORE_CONF_hadoop_proxyuser_hive_hosts: "*"
+      CORE_CONF_hadoop_proxyuser_hive_groups: "*"
 
   hiveserver2:
     ports: !reset []
@@ -24,3 +32,43 @@ services:
     depends_on:
       hiveserver2:
         condition: service_started
+
+  kdc:
+    image: ubuntu:noble
+    hostname: kdc
+    command: ["/kdc.sh"]
+    volumes:
+      # relative paths resolve against docker-hadoop's checkout, so run-tests.sh passes this folder
+      - ${TEST_CLUSTER_DIR:?run through run-tests.sh}/kdc.sh:/kdc.sh:ro
+      - kerberos:/kerberos
+    healthcheck:
+      test: ["CMD", "test", "-f", "/kerberos/ready"]
+      interval: 2s
+      start_period: 120s
+
+  # Only HiveServer2 authenticates with Kerberos. HDFS, YARN and the metastore stay on simple auth, which its
+  # Hadoop client is allowed to fall back to.
+  hiveserver2-krb:
+    image: ghcr.io/timveil/docker-hadoop/hiveserver2:${TAG:-latest}
+    hostname: hiveserver2-krb
+    env_file: [config/hadoop.env, config/hive.env]
+    volumes:
+      - kerberos:/kerberos:ro
+    depends_on:
+      kdc: { condition: service_healthy }
+      # it starts by uploading Tez to HDFS, so let hiveserver2 do that first
+      hiveserver2: { condition: service_healthy }
+    environment:
+      HADOOP_HEAPSIZE: "2048"
+      HADOOP_OPTS: -Djava.security.krb5.conf=/kerberos/krb5.conf
+      CORE_CONF_hadoop_security_authentication: kerberos
+      CORE_CONF_ipc_client_fallback___to___simple___auth___allowed: "true"
+      # with security on, Hadoop's job-token code needs a renewer principal, though this YARN doesn't check it
+      YARN_CONF_yarn_resourcemanager_principal: yarn/resourcemanager@EXAMPLE.COM
+      HIVE_SITE_CONF_hive_server2_transport_mode: all
+      HIVE_SITE_CONF_hive_server2_authentication: KERBEROS
+      HIVE_SITE_CONF_hive_server2_authentication_kerberos_principal: hive/hiveserver2-krb@EXAMPLE.COM
+      HIVE_SITE_CONF_hive_server2_authentication_kerberos_keytab: /kerberos/hive.keytab
+
+volumes:
+  kerberos:

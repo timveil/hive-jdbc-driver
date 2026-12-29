@@ -19,12 +19,12 @@ package veil.hdp.hive.jdbc.test;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Settings for the Kerberos tests. They need a kerberized HiveServer2 and a KDC, which the docker-hadoop test cluster
- * doesn't have, so each test is skipped unless the properties it needs are set. For example:
+ * Settings for the Kerberos tests. They need a kerberized HiveServer2 and a KDC: test-cluster/run-tests.sh starts both
+ * and sets these properties. Elsewhere each test is skipped unless the properties it needs are set. For example:
  * <pre>
  * mvn verify -Dtest='*Kerberos*' \
  *     -Djava.security.krb5.conf=/etc/krb5.conf \
- *     -Dtest.host=hs2.example.com \
+ *     -Dtest.krb5.host=hs2.example.com \         (defaults to test.host)
  *     -Dtest.krb5.serverPrincipal=hive/_HOST@EXAMPLE.COM \
  *     -Dtest.krb5.user=alice@EXAMPLE.COM \
  *     -Dtest.krb5.password=...                  (PASSWORD and PREAUTH modes)
@@ -35,6 +35,11 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 public final class KerberosTestSettings {
 
     private KerberosTestSettings() {
+    }
+
+    // the kerberized HiveServer2, which can differ from the test.host the other tests use
+    public static String host(String defaultHost) {
+        return System.getProperty("test.krb5.host", defaultHost);
     }
 
     public static String serverPrincipal() {

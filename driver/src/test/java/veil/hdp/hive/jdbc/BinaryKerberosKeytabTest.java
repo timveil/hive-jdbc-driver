@@ -31,7 +31,7 @@ public class BinaryKerberosKeytabTest extends AbstractConnectionTest {
         Properties properties = new Properties();
         properties.setProperty("user", KerberosTestSettings.user());
 
-        String url = "jdbc:hive2://" + host + ":10000/tests?authMode=KERBEROS&krb5Mode=KEYTAB&krb5UserKeytab=" + KerberosTestSettings.keytab() + "&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
+        String url = "jdbc:hive2://" + KerberosTestSettings.host(host) + ":10000/tests?authMode=KERBEROS&krb5Mode=KEYTAB&krb5UserKeytab=" + KerberosTestSettings.keytab() + "&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
 
         return new HiveDriver().connect(url, properties);
     }

@@ -32,7 +32,7 @@ public class HttpKerberosPasswordTest extends AbstractConnectionTest {
         properties.setProperty("user", KerberosTestSettings.user());
         properties.setProperty("password", KerberosTestSettings.password());
 
-        String url = "jdbc:hive2://" + host + ":10001/tests?transportMode=http&authMode=KERBEROS&krb5Mode=PASSWORD&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
+        String url = "jdbc:hive2://" + KerberosTestSettings.host(host) + ":10001/tests?transportMode=http&authMode=KERBEROS&krb5Mode=PASSWORD&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
 
         return new HiveDriver().connect(url, properties);
     }
