@@ -10,7 +10,8 @@ TESTS=${TESTS:-'!*Kerberos*,!BinaryNoSaslTest'}
 
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(dirname "$here")
-work="$repo/target/test-cluster"
+# one checkout per tag, so changing DOCKER_HADOOP_TAG never reuses another release's compose file
+work="$repo/target/test-cluster/$DOCKER_HADOOP_TAG"
 project=hive-jdbc-driver-tests
 
 compose() {
