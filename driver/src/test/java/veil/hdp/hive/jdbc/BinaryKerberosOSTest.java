@@ -17,33 +17,21 @@
 package veil.hdp.hive.jdbc;
 
 import veil.hdp.hive.jdbc.test.AbstractConnectionTest;
+import veil.hdp.hive.jdbc.test.KerberosTestSettings;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Properties;
 
+// skipped unless the test.krb5.* properties are set; see KerberosTestSettings
 public class BinaryKerberosOSTest extends AbstractConnectionTest {
-
-        /*
-        on windows:
-            -Djava.security.krb5.conf=C:\ProgramData\MIT\Kerberos5\krb5.ini
-
-        must have JCE installed in proper directory <java_home>/jre/lib/security
-
-     */
 
     @Override
     public Connection createConnection(String host) throws SQLException {
         Properties properties = new Properties();
-        properties.setProperty("krb5Debug", "true");
-        properties.setProperty("jaasDebug", "true");
 
-        String url = "jdbc:hive2://" + host + ":10000/tests?authMode=KERBEROS&krb5Mode=OS&krb5ServerPrincipal=hive/" + host + "@HDP.LOCAL";
-
+        String url = "jdbc:hive2://" + host + ":10000/tests?authMode=KERBEROS&krb5Mode=OS&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
 
         return new HiveDriver().connect(url, properties);
-
-
     }
-
 }

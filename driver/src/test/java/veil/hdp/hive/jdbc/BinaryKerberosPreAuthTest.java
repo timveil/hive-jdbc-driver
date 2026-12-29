@@ -18,6 +18,7 @@ package veil.hdp.hive.jdbc;
 
 import veil.hdp.hive.jdbc.security.KerberosService;
 import veil.hdp.hive.jdbc.test.AbstractConnectionTest;
+import veil.hdp.hive.jdbc.test.KerberosTestSettings;
 import veil.hdp.hive.jdbc.utils.PrincipalUtils;
 
 import javax.security.auth.Subject;
@@ -28,34 +29,28 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Properties;
 
+// skipped unless the test.krb5.* properties are set; see KerberosTestSettings
 public class BinaryKerberosPreAuthTest extends AbstractConnectionTest {
-
-        /*
-        on windows:
-            -Djava.security.krb5.conf=C:\ProgramData\MIT\Kerberos5\krb5.ini
-
-        must have JCE installed in proper directory <java_home>/jre/lib/security
-
-     */
 
     @Override
     public Connection createConnection(String host) throws SQLException {
         Properties properties = new Properties();
 
-        String url = "jdbc:hive2://" + host + ":10000/tests?authMode=KERBEROS&krb5Mode=PREAUTH&krb5ServerPrincipal=hive/hdp2.lab.local@LAB.LOCAL";
+        String url = "jdbc:hive2://" + host + ":10000/tests?authMode=KERBEROS&krb5Mode=PREAUTH&krb5ServerPrincipal=" + KerberosTestSettings.serverPrincipal();
+
+        // PREAUTH: the application logs in itself and connects as that subject
+        Subject subject;
 
         try {
-            return Subject.doAs(KerberosService.loginWithPassword(PrincipalUtils.parseUserPrincipal("timve@LAB.LOCAL"), "password", true), new PrivilegedExceptionAction<Connection>() {
-                @Override
-                public Connection run() throws Exception {
-                    return new HiveDriver().connect(url, properties);
-                }
-            });
-        } catch (PrivilegedActionException | LoginException e) {
+            subject = KerberosService.loginWithPassword(PrincipalUtils.parseUserPrincipal(KerberosTestSettings.user()), KerberosTestSettings.password(), true);
+        } catch (LoginException e) {
             throw new SQLException(e);
         }
 
-
+        try {
+            return Subject.doAs(subject, (PrivilegedExceptionAction<Connection>) () -> new HiveDriver().connect(url, properties));
+        } catch (PrivilegedActionException e) {
+            throw new SQLException(e.getException());
+        }
     }
-
 }
