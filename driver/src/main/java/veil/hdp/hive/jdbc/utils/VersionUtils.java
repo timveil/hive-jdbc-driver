@@ -42,8 +42,17 @@ public final class VersionUtils {
         return getVersionAtIndex(HIVE_VERSION, 1);
     }
 
+    // Versions can carry a qualifier, as in "1.0-SNAPSHOT" or "4.2.1-rc0", so only each part's leading digits count.
     private static int getVersionAtIndex(String version, int index) {
         String[] parts = version.split("\\.");
-        return Integer.parseInt(parts[index]);
+        if (index >= parts.length) {
+            return 0;
+        }
+        String part = parts[index];
+        int end = 0;
+        while (end < part.length() && Character.isDigit(part.charAt(end))) {
+            end++;
+        }
+        return end == 0 ? 0 : Integer.parseInt(part.substring(0, end));
     }
 }

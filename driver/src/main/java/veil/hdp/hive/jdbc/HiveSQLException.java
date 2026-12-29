@@ -16,6 +16,8 @@
 
 package veil.hdp.hive.jdbc;
 
+import veil.hdp.hive.jdbc.thrift.HiveThriftException;
+
 import java.sql.SQLException;
 
 public class HiveSQLException extends SQLException {
@@ -28,6 +30,29 @@ public class HiveSQLException extends SQLException {
 
     public HiveSQLException(String reason, Throwable cause) {
         super(reason, cause);
+    }
+
+    public HiveSQLException(String reason, String sqlState, int vendorCode, Throwable cause) {
+        super(reason, sqlState, vendorCode, cause);
+    }
+
+    /**
+     * Runs a call that reaches the Thrift layer, whose exceptions are unchecked, and rethrows them as the
+     * SQLException that JDBC callers are written to catch. Hive's SQLState and error code are kept.
+     */
+    public static <T> T translate(SqlCall<T> call) throws SQLException {
+        try {
+            return call.call();
+        } catch (HiveThriftException e) {
+            throw new HiveSQLException(e.getMessage(), e.getSqlState(), e.getErrorCode(), e);
+        } catch (HiveException e) {
+            throw new HiveSQLException(e.getMessage(), e);
+        }
+    }
+
+    @FunctionalInterface
+    public interface SqlCall<T> {
+        T call() throws SQLException;
     }
 
 }

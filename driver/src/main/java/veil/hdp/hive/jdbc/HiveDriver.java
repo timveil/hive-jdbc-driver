@@ -79,7 +79,7 @@ public class HiveDriver implements Driver {
 
         if (acceptsURL(url)) {
             Properties properties = DriverUtils.buildProperties(url, info);
-            return connect(properties);
+            return HiveSQLException.translate(() -> connect(properties));
         }
 
         return null;
