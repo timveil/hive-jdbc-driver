@@ -170,9 +170,9 @@ Used to generate an instance of a [KeyStore](https://docs.oracle.com/javase/8/do
 | :--- | :--- | :--- | :--- |
 | sslTwoWayEnabled | `false` | false | none |
 
-todo: need very good explanation of this.
+With two-way (mutual) SSL the driver also proves its own identity to the server, by presenting the client certificate in the KeyStore below, and the server rejects clients without a certificate it trusts.  Use it when HiveServer2 is set up to require client certificates.  It needs both the TrustStore and the KeyStore properties.
 
-Only applicable when `transportMode` equals `http`
+Only applicable when `transportMode` equals `http`.  The binary transport supports one-way SSL only.
 
 ### KeyStore Path
 
@@ -180,7 +180,7 @@ Only applicable when `transportMode` equals `http`
 | :--- | :--- | :--- | :--- |
 | sslKeyStorePath |  | false | none |
 
-Location of the KeyStore on disk.
+Location of the KeyStore on disk.  It holds the client certificate and private key used for two-way SSL.
 
 ### KeyStore Type
 
@@ -288,14 +288,14 @@ The following properties only apply when `authMode` equals `KERBEROS`
 | :--- | :--- | :--- | :--- |
 | krb5Mode | `OS` | false | none |
 
-This defines how the driver authenticates on the client side.  This is not server side authentication.  In order to establish a jdbc connection using kerberos the client must be authenticated in one of the following ways so that a ticket can be shared with the server
+This defines how the driver gets the client's Kerberos credentials.  It is separate from how HiveServer2 is configured.  The driver uses those credentials to get a ticket for the server principal, so every mode needs a `krb5.conf` that describes the realm (for example `-Djava.security.krb5.conf=/etc/krb5.conf`).
 
-todo: these values need very thorough explanations and examples
+* `OS` - uses the ticket cache that `kinit` already filled, at its default location or the one in `KRB5CCNAME`.  The driver takes no user or password.  This needs `krb5SubjectOnly` left at `false`.
+* `PASSWORD` - the driver logs in as the `user` principal with the `password` property.
+* `KEYTAB` - the driver logs in as the `user` principal with the keytab in `krb5UserKeytab`.
+* `PREAUTH` - the application has already logged in and opens the connection inside `Subject.doAs(subject, ...)`.  The driver uses the credentials of that `Subject`.  This is how an application that manages its own Kerberos login, or Hadoop's `UserGroupInformation`, shares it with the driver.  `BinaryKerberosPreAuthTest` in `driver/src/test` shows the whole pattern.
 
-* `OS` - Kerberos authentication has already happened at the OS level: todo better explanation
-* `PASSWORD` - must specify value for `user` and `password` properties
-* `PREAUTH` - assumes a valid Subject has already been authenticated.  This is typically done in external application code.  See example: todo
-* `KEYTAB` - must specify value for `user` and `krb5UserKeytab` properties
+All four modes are tested, over binary transport and (with `PASSWORD`) over HTTP, against a kerberized HiveServer2 (see `test-cluster/`).
 
 ### Server Principal
 
@@ -303,9 +303,7 @@ todo: these values need very thorough explanations and examples
 | :--- | :--- | :--- | :--- |
 | krb5ServerPrincipal |  | true<sup>*</sup> | [hive.server2.authentication.kerberos.principal](https://cwiki.apache.org/confluence/display/Hive/Configuration+Properties#ConfigurationProperties-HiveServer2) |
 
-todo: should this be named server or service?  also, not clear that the hive config property and the intent of this property are one in the same
-
-This is the Kerberos principal that is valid on the HS2 server.
+The Kerberos principal HiveServer2 runs as, which is the value of `hive.server2.authentication.kerberos.principal` in the server's configuration, for example `hive/_HOST@EXAMPLE.COM`.  The driver replaces `_HOST` with the host it connects to, in lower case.  With Zookeeper discovery that is the host the server registered.  This is the Apache driver's `principal` property.
 
 <sup>*</sup> required when `authMode` equals `KERBEROS`
 
@@ -315,7 +313,7 @@ This is the Kerberos principal that is valid on the HS2 server.
 | :--- | :--- | :--- | :--- |
 | krb5UserKeytab |  | false | none |
 
-Path to valid keytab
+Path to the keytab used when `krb5Mode` equals `KEYTAB`.  The `user` property names the principal to log in as.
 
 ### Debug Enabled
 
@@ -331,9 +329,7 @@ Sets value for `sun.security.krb5.debug` as a System property
 | :--- | :--- | :--- | :--- |
 | krb5SubjectOnly | `false` | false | none |
 
-todo: need to better understand what the heck this means
-
-Sets value for `javax.security.auth.useSubjectCredsOnly` as a System Property.  See [here](http://docs.oracle.com/javase/8/docs/technotes/guides/security/jgss/tutorials/BasicClientServer.html#useSub) for more details.
+Sets `javax.security.auth.useSubjectCredsOnly` as a System property.  When `true`, Java's Kerberos (GSS) code only uses credentials held by the current `Subject`.  When `false`, it can also read them from the ticket cache, which `krb5Mode=OS` depends on.  The `PASSWORD`, `KEYTAB` and `PREAUTH` modes put the credentials in the `Subject`, so they work either way.  The property is set on every connection and applies to the whole JVM.  See [here](https://docs.oracle.com/javase/8/docs/technotes/guides/security/jgss/tutorials/BasicClientServer.html#useSub) for more details.
 
 ### SASL Quality of Protection
 
@@ -341,7 +337,7 @@ Sets value for `javax.security.auth.useSubjectCredsOnly` as a System Property.  
 | :--- | :--- | :--- | :--- |
 | saslQOP | `auth` | false | [hive.server2.thrift.sasl.qop](https://cwiki.apache.org/confluence/display/Hive/Configuration+Properties#ConfigurationProperties-HiveServer2) |
 
-Specifies the Quality of Protectoin to use when Kerberos is enabled.  Possible values are:
+Specifies the Quality of Protection to use when Kerberos is enabled.  Possible values are:
 
 * `auth` - authentication only
 * `auth-int` - authentication plus integrity protection
@@ -353,11 +349,15 @@ Specifies the Quality of Protectoin to use when Kerberos is enabled.  Possible v
 | :--- | :--- | :--- | :--- |
 | saslAuth | `true` | false | none |
 
+Sets the SASL `javax.security.sasl.server.authentication` property, which asks that the server also prove its identity to the client during the Kerberos handshake.
+
 ### JAAS Debug Enabled
 
 | Property | Default Value | Required | Hive Configuration Property |
 | :--- | :--- | :--- | :--- |
 | jaasDebug | `false` | false | none |
+
+Turns on the `debug` option of the JAAS login module the driver uses for `OS`, `PASSWORD` and `KEYTAB` logins, which prints each step of the login.
 
 
 ## Apache Driver Property Mapping

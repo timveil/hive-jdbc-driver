@@ -21,6 +21,8 @@ The following are broad areas where I have attempted to expand or improve the ex
 * __Simplification__ - the existing driver supports concepts like "embedded mode" which adds complexity to connection logic and requires server side dependencies.  If you need "embedded mode", this driver is not for you.  
 * __External Configuration__ - in my experience you often need to add Java VM options (`-Dsome_config`) to get Hive JDBC working or to enable debugging.  This is especially prevalent when dealing with Kerberos.  This driver moves some of those common configuration flags to URL properties.
 
+[Fixed Issues](fixed-issues.md) lists the open Apache Hive JDBC tickets this driver avoids.
+
 ## Current State
 
 This project is **archived**.  I stopped active work on it in 2018, and in 2026 I came back to it one last time to bring it up to date and cut a `1.0` release, followed by `1.1` with the bug fixes from a final review.  It is not maintained beyond that.

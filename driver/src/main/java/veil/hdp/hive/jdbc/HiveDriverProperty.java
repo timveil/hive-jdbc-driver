@@ -124,7 +124,7 @@ public enum HiveDriverProperty {
     KERBEROS_USER_KEYTAB("krb5UserKeytab", null, null, null),
     // sun.security.krb5.debug
     KERBEROS_DEBUG_ENABLED("krb5Debug", Boolean.FALSE.toString(), null, null),
-    // javax.security.auth.useSubjectCredsOnly; todo: i really don't get this property; see http://docs.oracle.com/javase/7/docs/technotes/guides/security/jgss/tutorials/BasicClientServer.html
+    // javax.security.auth.useSubjectCredsOnly; false lets JGSS read the ticket cache, which krb5Mode=OS needs
     KERBEROS_USE_SUBJECT_CREDENTIALS_ONLY("krb5SubjectOnly", Boolean.FALSE.toString(), null, null),
 
     // Sasl.QOP

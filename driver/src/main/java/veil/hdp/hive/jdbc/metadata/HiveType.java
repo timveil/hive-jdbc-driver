@@ -125,7 +125,8 @@ public enum HiveType {
     }
 
     public boolean isSigned() {
-        return this == SMALL_INT || this == INTEGER || this == BIG_INT;
+        return this == TINY_INT || this == SMALL_INT || this == INTEGER || this == BIG_INT
+                || this == FLOAT || this == DOUBLE || this == DECIMAL;
     }
 
     public boolean isCaseSensitive() {

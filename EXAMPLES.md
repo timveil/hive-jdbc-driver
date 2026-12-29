@@ -2,7 +2,7 @@
 
 Every connection uses the same driver class, `veil.hdp.hive.jdbc.HiveDriver`.  Properties follow the database name after a `?` and are separated by `&`.  See [Driver Properties](DRIVER-PROPERTIES.md) for every property and its default.
 
-The binary, HTTP, Zookeeper and `DataSource` examples below are the ones the integration tests run against Hive 4.2.1 (see `test-cluster/`).  The Kerberos examples come from tests last run against kerberized HDP clusters in 2018; the test cluster has no KDC, so they are not tested today.
+The examples below are the ones the integration tests run against Hive 4.2.1 (see `test-cluster/`), including the Kerberos examples, which run against a kerberized HiveServer2 with its own KDC.
 
 ## Binary
 
