@@ -32,6 +32,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -167,6 +168,22 @@ public abstract class AbstractConnectionTest extends BaseTest {
             int updated = statement.executeUpdate("drop database mytest");
 
             log.debug("updated after drop database {}", updated);
+        }
+    }
+
+    @Test
+    public void testUpdateCount() throws SQLException {
+        String table = "update_count_" + getClass().getSimpleName().toLowerCase();
+
+        try (Statement statement = connection.createStatement()) {
+            statement.executeUpdate("drop table if exists " + table);
+            statement.executeUpdate("create table " + table + " (n int)");
+
+            try {
+                assertEquals(3, statement.executeUpdate("insert into " + table + " values (1), (2), (3)"));
+            } finally {
+                statement.executeUpdate("drop table " + table);
+            }
         }
     }
 

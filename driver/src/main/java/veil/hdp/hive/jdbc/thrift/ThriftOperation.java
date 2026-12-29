@@ -207,6 +207,7 @@ public class ThriftOperation implements AutoCloseable {
 
         private TOperationHandle operationHandle;
         private TCLIService.Iface client;
+        private TGetOperationStatusResp finalStatus;
 
 
         private ThriftOperationBuilder() {
@@ -220,6 +221,11 @@ public class ThriftOperation implements AutoCloseable {
 
         public ThriftOperationBuilder handle(TOperationHandle operationHandle) {
             this.operationHandle = operationHandle;
+            return this;
+        }
+
+        public ThriftOperationBuilder finalStatus(TGetOperationStatusResp finalStatus) {
+            this.finalStatus = finalStatus;
             return this;
         }
 
@@ -241,7 +247,10 @@ public class ThriftOperation implements AutoCloseable {
                 // return actual modified count or zero since -1 is not a valid value when no result set exists
                 modifiedCount = 0;
 
-                if (operationHandle.isSetModifiedRowCount()) {
+                // Hive 4 reports affected rows in the final operation status; older servers only ever set the handle's count
+                if (finalStatus != null && finalStatus.isSetNumModifiedRows()) {
+                    modifiedCount = (int) finalStatus.getNumModifiedRows();
+                } else if (operationHandle.isSetModifiedRowCount()) {
                     modifiedCount = (int) operationHandle.getModifiedRowCount();
                 }
             }

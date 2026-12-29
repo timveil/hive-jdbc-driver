@@ -40,49 +40,31 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.deploy.skip>true</maven.deploy.skip>
 
-        <junit.version>5.10.2</junit.version>
-        <log4j2.version>2.23.1</log4j2.version>
-        <commons-lang3.version>3.14.0</commons-lang3.version>
-        <http.version>5.3.1</http.version>
-        <metrics.version>4.2.25</metrics.version>
+        <junit.version>5.14.5</junit.version>
+        <log4j2.version>2.26.1</log4j2.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
+        <http.version>5.7</http.version>
+        <metrics.version>4.2.40</metrics.version>
+        <!-- the Thrift bindings are generated from this release's TCLIService.thrift; older servers negotiate down -->
+        <hive.version>4.2.1</hive.version>
+        <zookeeper.version>3.9.7</zookeeper.version>
+        <thrift.version>0.25.0</thrift.version>
+        <thrift.protocol.version>10</thrift.protocol.version>
     </properties>
 
     <scm>
-        <connection>scm:git:https://github.com/timveil/hive-jdbc.git</connection>
-        <developerConnection>scm:git:https://github.com/timveil/hive-jdbc.git</developerConnection>
+        <connection>scm:git:https://github.com/timveil/hive-jdbc-driver.git</connection>
+        <developerConnection>scm:git:https://github.com/timveil/hive-jdbc-driver.git</developerConnection>
         <tag>HEAD</tag>
     </scm>
 
-    <profiles>
-        <profile>
-            <id>HIVE-3.x</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
-            <properties>
-                <hive.version>4.0.0</hive.version>
-                <zookeeper.version>3.9.2</zookeeper.version>
-                <thrift.version>0.20.0</thrift.version>
-                <thrift.protocol.version>10</thrift.protocol.version>
-            </properties>
-        </profile>
-        <profile>
-            <id>HIVE-2.x</id>
-            <properties>
-                <hive.version>2.3.7</hive.version>
-                <zookeeper.version>3.9.2</zookeeper.version>
-                <thrift.version>0.19.0</thrift.version>
-                <thrift.protocol.version>10</thrift.protocol.version>
-            </properties>
-        </profile>
-    </profiles>
 
     <build>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
-                <version>3.3.1</version>
+                <version>3.5.0</version>
                 <executions>
                     <execution>
                         <id>attach-sources</id>
@@ -95,7 +77,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-release-plugin</artifactId>
-                <version>3.0.1</version>
+                <version>3.3.1</version>
                 <configuration>
                     <autoVersionSubmodules>true</autoVersionSubmodules>
                 </configuration>

@@ -1,6 +1,6 @@
-FROM alpine:3.16
+FROM alpine:3.21
 
-ENV THRIFT_VERSION v0.19.0
+ENV THRIFT_VERSION v0.25.0
 
 RUN buildDeps=" \
     automake \
