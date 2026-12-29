@@ -110,10 +110,15 @@
                     <groupId>jline</groupId>
                     <artifactId>jline</artifactId>
                 </exclusion>
-                <!-- the client uses its NIO socket unless told to use Netty -->
+                <!-- the client loads Netty's SSL classes even on its NIO socket, so only Netty's native
+                     transports and BoringSSL builds are left out -->
                 <exclusion>
                     <groupId>io.netty</groupId>
-                    <artifactId>*</artifactId>
+                    <artifactId>netty-transport-native-epoll</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>io.netty</groupId>
+                    <artifactId>netty-tcnative-boringssl-static</artifactId>
                 </exclusion>
                 <!-- a logging backend; the driver logs through Log4j 2 -->
                 <exclusion>

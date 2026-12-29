@@ -1,0 +1,26 @@
+# Layered over docker-hadoop's compose.yml by run-tests.sh. The driver's tests reach HiveServer2 over binary
+# (10000) and HTTP (10001) transport and find it through ZooKeeper (2181), all at one host name, so ZooKeeper
+# shares HiveServer2's network. Nothing is published on the host, so it can run beside another cluster.
+services:
+  namenode:
+    ports: !reset []
+  resourcemanager:
+    ports: !reset []
+  historyserver:
+    ports: !reset []
+
+  hiveserver2:
+    ports: !reset []
+    environment:
+      # Hive's default heap is 256 MB, which the concurrency and load tests exhaust
+      HADOOP_HEAPSIZE: "2048"
+      HIVE_SITE_CONF_hive_server2_transport_mode: all
+      HIVE_SITE_CONF_hive_server2_support_dynamic_service_discovery: "true"
+      HIVE_SITE_CONF_hive_zookeeper_quorum: localhost:2181
+
+  zookeeper:
+    image: zookeeper:3.9
+    network_mode: service:hiveserver2
+    depends_on:
+      hiveserver2:
+        condition: service_started

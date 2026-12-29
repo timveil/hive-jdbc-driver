@@ -87,6 +87,12 @@ final class ZookeeperUtils {
 
                     HiveDriverProperty hiveDriverProperty = HiveDriverProperty.forAlias(key);
 
+                    // Hive 4 can serve binary and http at once ("all"); then the transport the client asked for stands
+                    if (hiveDriverProperty == HiveDriverProperty.TRANSPORT_MODE && "all".equalsIgnoreCase(value)) {
+                        log.debug("server offers every transport mode; keeping [{}]", hiveDriverProperty.get(properties));
+                        continue;
+                    }
+
                     if (hiveDriverProperty != null) {
 
                         String originalValue = hiveDriverProperty.get(properties);
@@ -98,10 +104,9 @@ final class ZookeeperUtils {
                             hiveDriverProperty.set(properties, value);
                         }
                     } else {
-
-                        log.warn("adding new property [{}] with value [{}] from zookeeper. this could likely be handled better by the driver.  possible bug!", key, value);
-
-                        properties.setProperty(key, value);
+                        // server-side settings the driver has no use for, such as hive.server2.instance.uri.
+                        // Passing them on made Hive 4 reject the session, since they can't be set per session.
+                        log.debug("ignoring zookeeper property [{}] with value [{}]", key, value);
                     }
                 }
             }
